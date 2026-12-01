@@ -1,0 +1,1162 @@
+.portfolio-root {
+      --paper-bg: #e8dfcd;
+      --folder-stock: #ddd2bd;
+      --card-paper: #f3ecdd;
+      --ink: #1e1a16;
+      --ink-muted: #453d34;
+      --ink-faint: #6c6255;
+      --rule: rgba(30, 26, 22, 0.18);
+      --rule-strong: rgba(30, 26, 22, 0.3);
+
+      --serif: 'Anthropic Serif Text', Georgia, serif;
+      --serif-display: 'Anthropic Serif Display', 'Anthropic Serif Text', Georgia, serif;
+      --mono: 'Courier Prime', 'Courier New', Courier, monospace;
+      --script: 'Pinyon Script', 'Snell Roundhand', cursive;
+      --condensed: 'Barlow Condensed', 'Arial Narrow', sans-serif;
+      --sans-bold: 'Archivo', 'Helvetica Neue', Arial, sans-serif;
+
+      --ease: cubic-bezier(0.25, 0.1, 0.25, 1);
+
+      position: relative;
+      width: 100%;
+      height: 100vh;
+      height: 100dvh;
+      min-height: 680px;
+      overflow: hidden;
+      background-color: var(--paper-bg);
+      background-image: var(--desk-tex);
+      background-size: 460px 460px;
+      background-repeat: repeat;
+      color: var(--ink);
+      font-family: var(--serif);
+      font-kerning: normal;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Subtle unified cardstock fiber tooth across the entire viewport */
+    .portfolio-root::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      z-index: 800;
+      pointer-events: none;
+      background-image: var(--grain-tex);
+      background-size: 460px 460px;
+      background-repeat: repeat;
+      mix-blend-mode: multiply;
+      opacity: 0.24;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      background: #e8dfcd;
+      overflow-x: hidden;
+    }
+
+    button {
+      font: inherit;
+      color: inherit;
+      background: none;
+      border: none;
+      padding: 0;
+      cursor: pointer;
+    }
+
+    .svg-filters {
+      position: absolute;
+      width: 0;
+      height: 0;
+      pointer-events: none;
+    }
+
+    /* All monospace typography: larger and very slightly bolder (~medium typewriter ink) */
+    .spine-top-meta,
+    .spine-vertical-detail,
+    .spine-bottom-stamp,
+    .divider-foot-code,
+    .plain-nav,
+    .meta-label-mono,
+    .meta-mono,
+    .reader-top-nav,
+    .excerpt-banner,
+    .ellipsis-mark,
+    .quote-rubric,
+    .source-dispatch-label,
+    .cv-year,
+    .contact-mono,
+    .speaker-cue {
+      font-family: var(--mono);
+      font-weight: 400;
+      -webkit-text-stroke: 0.34px currentColor;
+      paint-order: stroke fill;
+    }
+
+    /* ==========================================================================
+       HOMEPAGE: NARROW UNIFORM STANDING FOLDERS ON FULL CARDSTOCK TEXTURE
+       ========================================================================== */
+    .home-stage {
+      position: absolute;
+      inset: 0;
+      z-index: 20;
+      display: flex;
+      justify-content: center;
+      align-items: stretch;
+      width: 100%;
+      height: 100%;
+      transition: opacity 0.34s var(--ease);
+    }
+
+    .portfolio-root[data-view="folder"] .home-stage,
+    .portfolio-root[data-view="reader"] .home-stage {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    /* Compact, horizontally narrow standing folder block */
+    .folder-rack {
+      display: flex;
+      flex-direction: row;
+      width: 100%;
+      max-width: 868px;
+      height: 100%;
+      border-left: 1px solid var(--rule-strong);
+      border-right: 1px solid var(--rule-strong);
+      background-color: var(--folder-stock);
+      background-image: var(--folder-tex);
+      background-size: 440px 440px;
+      background-repeat: repeat;
+    }
+
+    /* Direct full-grain fibrous cardstock paper texture on folder spines/dividers */
+    .cardstock-stock {
+      background-color: var(--folder-stock);
+      background-image: var(--folder-tex);
+      background-size: 440px 440px;
+      background-repeat: repeat;
+    }
+
+    /* Left Cover Spine — Uniform Cardstock, Zero Backshadow, Detailed Type */
+    .cover-spine {
+      position: relative;
+      flex: 0 0 clamp(146px, 18.5%, 172px);
+      height: 100%;
+      z-index: 40;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 26px 16px 22px;
+      color: var(--ink);
+      border-right: 1px solid var(--rule-strong);
+      user-select: none;
+    }
+
+    .spine-top-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--rule-strong);
+      font-size: 13px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+    }
+
+    .spine-name-wrap {
+      flex: 1;
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+      padding: 20px 0;
+    }
+
+    .spine-name {
+      writing-mode: vertical-rl;
+      font-family: var(--serif-display);
+      font-weight: 400;
+      font-size: clamp(3.5rem, 8.5vh, 5.4rem);
+      line-height: 0.88;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+      margin: 0;
+      white-space: nowrap;
+    }
+
+    .spine-colophon {
+      padding-top: 12px;
+      border-top: 1px solid var(--rule-strong);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .spine-vertical-detail {
+      writing-mode: vertical-rl;
+      font-size: 13.5px;
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+      line-height: 1.32;
+      color: var(--ink-muted);
+    }
+
+    .spine-bottom-stamp {
+      font-size: 12.5px;
+      letter-spacing: 0.06em;
+      line-height: 1.28;
+      text-transform: uppercase;
+      color: var(--ink);
+      padding-top: 8px;
+      border-top: 1px solid var(--rule);
+    }
+
+    /* Die-cut protruding folder tab — Crisp 1px cut outline, Full Cardstock Texture */
+    .folder-tab {
+      position: absolute;
+      right: -34px;
+      width: 34px;
+      height: 180px;
+      background-color: var(--folder-stock);
+      background-image: var(--folder-tex);
+      background-size: 440px 440px;
+      background-repeat: repeat;
+      clip-path: polygon(0 0, 100% 18px, 100% calc(100% - 18px), 0 100%);
+      filter:
+        drop-shadow(1px 0 0 rgba(30, 26, 22, 0.36))
+        drop-shadow(0 1px 0 rgba(30, 26, 22, 0.26))
+        drop-shadow(0 -1px 0 rgba(30, 26, 22, 0.26));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .folder-tab-text {
+      writing-mode: vertical-rl;
+      font-family: var(--sans-bold);
+      font-weight: 700;
+      font-size: 15px;
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+      line-height: 1;
+      color: var(--ink);
+      white-space: nowrap;
+    }
+
+    /* Narrow Folder Column — Zero Backshadow */
+    .folder-col {
+      position: relative;
+      display: flex;
+      flex-direction: row;
+      height: 100%;
+      min-width: 56px;
+      flex: var(--w, 1) 1 0%;
+      border-right: 1px solid var(--rule-strong);
+      cursor: pointer;
+      user-select: none;
+      outline: none;
+    }
+
+    .folder-col:last-child {
+      border-right: none;
+    }
+
+    .folder-divider {
+      position: relative;
+      flex: 0 0 38px;
+      height: 100%;
+      color: var(--ink);
+      border-right: 1px solid var(--rule-strong);
+      z-index: 15;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      align-items: center;
+      padding-bottom: 14px;
+    }
+
+    .divider-foot-code {
+      writing-mode: vertical-rl;
+      font-size: 13px;
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+    }
+
+    /* Narrow Vertical Folder Image Printed onto Cardstock + Sunken Cursive Header */
+    .folder-interior {
+      position: relative;
+      flex: 1 1 auto;
+      height: 100%;
+      min-width: 0;
+      overflow: hidden;
+      background-color: var(--folder-stock);
+      background-image: var(--folder-tex);
+      background-size: 440px 440px;
+    }
+
+    .folder-interior::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      background-image: var(--grain-tex);
+      background-size: 440px 440px;
+      background-repeat: repeat;
+      mix-blend-mode: multiply;
+      opacity: 0.42;
+    }
+
+    .folder-interior img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center;
+      filter: sepia(0.08) contrast(1.01) brightness(0.93);
+      transition: filter 0.35s var(--ease);
+    }
+
+    .folder-col:hover .folder-interior img {
+      filter: sepia(0.04) contrast(1.02) brightness(0.98);
+    }
+
+    /* Vertical Sunken-In Cursive Header Stamped Over Folder Photo */
+    .folder-sunken-header {
+      position: absolute;
+      top: 46px;
+      left: 56%;
+      transform: translateX(-50%);
+      z-index: 3;
+      writing-mode: vertical-rl;
+      font-family: var(--script);
+      font-weight: 400;
+      font-size: clamp(3.1rem, 6.4vh, 4.5rem);
+      line-height: 1;
+      white-space: nowrap;
+      pointer-events: none;
+      color: rgba(244, 237, 224, 0.38);
+      filter: url(#photo-sunken-deboss);
+      transition: color 0.3s var(--ease);
+    }
+
+    .folder-col:hover .folder-sunken-header {
+      color: rgba(248, 242, 230, 0.48);
+    }
+
+    /* ==========================================================================
+       OPENED FOLDER: CARDSTOCK BACKDROP & DETAILED CARDSTOCK CARDS
+       ========================================================================== */
+    .desk-stage {
+      position: absolute;
+      inset: 0;
+      z-index: 30;
+      display: flex;
+      flex-direction: column;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.34s var(--ease);
+    }
+
+    .portfolio-root[data-view="folder"] .desk-stage,
+    .portfolio-root[data-view="reader"] .desk-stage {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .sunlit-bg {
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+      overflow: hidden;
+      background-color: var(--paper-bg);
+      background-image: var(--desk-tex);
+      background-size: 460px 460px;
+    }
+
+    .sunlit-bg-photo {
+      position: absolute;
+      inset: -32px;
+      background-size: cover;
+      background-position: center;
+      filter: blur(30px) saturate(1.02);
+      transform: scale(1.08);
+      opacity: 0.38;
+      transition: background-image 0.45s ease;
+    }
+
+    .sunlit-bg-wash {
+      position: absolute;
+      inset: 0;
+      background-color: rgba(232, 223, 205, 0.72);
+      background-image: var(--desk-tex);
+      background-size: 460px 460px;
+      background-repeat: repeat;
+      background-blend-mode: multiply;
+    }
+
+    .desk-scroll {
+      position: relative;
+      z-index: 4;
+      flex: 1;
+      overflow-y: auto;
+      padding: 28px 20px 68px;
+    }
+
+    .desk-column {
+      max-width: 642px;
+      margin: 0 auto;
+    }
+
+    /* Editorial Navigation Rule Above Cards */
+    .plain-nav {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 18px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--rule-strong);
+      font-size: 14px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      line-height: 1.25;
+      color: var(--ink);
+    }
+
+    .plain-nav-sections {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+
+    .text-action {
+      font-family: var(--sans-bold);
+      font-weight: 700;
+      font-size: 12.5px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      line-height: 1.25;
+      color: var(--ink-muted);
+      text-decoration: none;
+    }
+
+    .text-action:hover {
+      color: var(--ink);
+      text-decoration: underline dotted;
+      text-underline-offset: 3px;
+    }
+
+    .text-action.current {
+      color: var(--ink);
+      text-decoration: underline;
+      text-underline-offset: 4px;
+    }
+
+    .card-list {
+      display: flex;
+      flex-direction: column;
+      gap: 22px;
+    }
+
+    /* Real Fibrous Cardstock Surface */
+    .card {
+      position: relative;
+      width: 100%;
+      background-color: var(--card-paper);
+      background-image: var(--cotton-tex);
+      background-size: 440px 440px;
+      background-repeat: repeat;
+      border: 1px solid rgba(118, 104, 84, 0.32);
+      box-shadow:
+        0 16px 36px -18px rgba(32, 22, 12, 0.2),
+        0 3px 10px -3px rgba(32, 22, 12, 0.07);
+      opacity: 0;
+      animation: fadeCard 0.32s var(--ease) forwards;
+      animation-delay: var(--delay, 0ms);
+    }
+
+    @keyframes fadeCard {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Card 1: Blind-Debossed Section Title Card with Fine Inner Hairline Rule */
+    .title-card {
+      min-height: 294px;
+      padding: 32px 42px 30px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      text-align: center;
+    }
+
+    .title-card::before {
+      content: '';
+      position: absolute;
+      inset: 12px;
+      border: 1px solid rgba(30, 26, 22, 0.1);
+      pointer-events: none;
+    }
+
+    .condensed-header {
+      font-family: var(--condensed);
+      font-size: 13px;
+      font-weight: 500;
+      letter-spacing: 0.15em;
+      line-height: 1.32;
+      text-transform: uppercase;
+      color: var(--ink);
+    }
+
+    .condensed-header .conj {
+      font-family: var(--script);
+      font-weight: 400;
+      font-size: 20px;
+      letter-spacing: 0;
+      text-transform: none;
+      margin: 0 4px;
+    }
+
+    .debossed {
+      font-family: var(--script);
+      font-weight: 400;
+      font-size: clamp(3.9rem, 8.4vw, 5.8rem);
+      line-height: 1.02;
+      color: rgba(232, 225, 209, 0.92);
+      margin: 24px 0 16px;
+      user-select: none;
+      filter: url(#paper-sunken-deboss);
+    }
+
+    .card-colophon-rule {
+      font-family: var(--serif);
+      font-style: italic;
+      font-size: 14px;
+      line-height: 1.28;
+      color: var(--ink-faint);
+      letter-spacing: 0.01em;
+    }
+
+    /* Entry Card — Detailed Print Typography */
+    .entry-card {
+      padding: 28px 38px 24px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 234px;
+      cursor: pointer;
+      transition: border-color 0.22s ease, box-shadow 0.22s ease;
+    }
+
+    .entry-card:hover {
+      border-color: rgba(30, 26, 22, 0.48);
+      box-shadow:
+        0 20px 44px -18px rgba(32, 22, 12, 0.26),
+        0 5px 14px -4px rgba(32, 22, 12, 0.1);
+    }
+
+    .card-meta-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--rule);
+    }
+
+    .meta-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .meta-label-mono {
+      font-size: 13px;
+      letter-spacing: 0.09em;
+      line-height: 1.24;
+      text-transform: uppercase;
+      color: var(--ink);
+    }
+
+    .meta-mono {
+      font-size: 14.5px;
+      line-height: 1.3;
+      color: var(--ink-muted);
+    }
+
+    .meta-italic-genre {
+      font-family: var(--serif);
+      font-style: italic;
+      font-size: 15px;
+      line-height: 1.24;
+      color: var(--ink-muted);
+      text-align: right;
+      flex-shrink: 0;
+    }
+
+    .entry-center {
+      margin: 18px 0 20px;
+    }
+
+    .entry-title {
+      font-family: var(--serif-display);
+      font-weight: 400;
+      font-size: 23.5px;
+      line-height: 1.16;
+      letter-spacing: -0.01em;
+      color: var(--ink);
+      margin: 0 0 9px;
+    }
+
+    .entry-card:hover .entry-title {
+      text-decoration: underline dotted;
+      text-underline-offset: 4px;
+    }
+
+    .entry-summary {
+      font-family: var(--serif);
+      font-size: 16.5px;
+      line-height: 1.35;
+      color: #352f28;
+      margin: 0;
+      max-width: 540px;
+    }
+
+    .card-poem-preview {
+      font-family: var(--serif);
+      font-size: 16.5px;
+      line-height: 1.34;
+      color: #352f28;
+      margin: 0;
+      padding-left: 12px;
+      border-left: 1px solid rgba(30, 26, 22, 0.28);
+    }
+
+    .card-meta-bottom {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 10px 20px;
+      padding-top: 11px;
+      border-top: 1px solid var(--rule);
+    }
+
+    .script-pair {
+      display: inline-flex;
+      align-items: baseline;
+      gap: 7px;
+    }
+
+    .script-label {
+      font-family: var(--script);
+      font-size: 21px;
+      line-height: 1;
+      color: var(--ink);
+    }
+
+    /* Calling Card */
+    .calling-card {
+      min-height: 306px;
+      padding: 32px 42px 28px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .seal-circle {
+      width: 58px;
+      height: 58px;
+      border-radius: 50%;
+      border: 1px solid rgba(30, 26, 22, 0.82);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .seal-word {
+      font-family: var(--script);
+      font-size: 20px;
+      line-height: 0.95;
+      border-bottom: 1px solid rgba(30, 26, 22, 0.72);
+      padding-bottom: 2px;
+    }
+
+    .signature-center {
+      margin: 26px auto;
+      text-align: center;
+    }
+
+    .signature-name {
+      font-family: var(--script);
+      font-size: clamp(3.6rem, 7.2vw, 5rem);
+      line-height: 1.02;
+      color: var(--ink);
+      margin: 0;
+    }
+
+    /* About Portrait Card */
+    .about-card {
+      padding: 30px 38px;
+      display: grid;
+      grid-template-columns: 168px minmax(0, 1fr);
+      gap: 26px;
+      align-items: start;
+    }
+
+    .about-photo {
+      width: 100%;
+      aspect-ratio: 4 / 5;
+      object-fit: cover;
+      object-position: center top;
+      display: block;
+      border: 1px solid rgba(30, 26, 22, 0.2);
+    }
+
+    .about-prose p {
+      font-family: var(--serif);
+      font-size: 16.5px;
+      line-height: 1.36;
+      color: var(--ink);
+      margin: 0 0 10px;
+    }
+
+    .about-prose p:last-child {
+      margin-bottom: 0;
+    }
+
+    /* ==========================================================================
+       MANUSCRIPT READER: DOUBLE-RULE PRINT HEADER & ANTHROPIC SERIF
+       ========================================================================== */
+    .reader-stage {
+      position: absolute;
+      inset: 0;
+      z-index: 500;
+      display: flex;
+      flex-direction: column;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s var(--ease);
+    }
+
+    .portfolio-root[data-view="reader"] .reader-stage {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .reader-dim {
+      position: absolute;
+      inset: 0;
+      background: rgba(24, 18, 12, 0.44);
+    }
+
+    .reader-scroll {
+      position: relative;
+      z-index: 2;
+      flex: 1;
+      overflow-y: auto;
+      padding: 32px 20px 72px;
+    }
+
+    .reader-sheet {
+      max-width: 656px;
+      margin: 0 auto;
+      background-color: var(--card-paper);
+      background-image: var(--cotton-tex);
+      background-size: 440px 440px;
+      background-repeat: repeat;
+      border: 1px solid rgba(118, 104, 84, 0.34);
+      box-shadow: 0 24px 56px -18px rgba(14, 9, 5, 0.42);
+      padding: 38px 48px 50px;
+      animation: fadeCard 0.3s var(--ease) forwards;
+    }
+
+    .reader-top-nav {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      margin-bottom: 24px;
+      padding-bottom: 10px;
+      border-bottom: 3px double rgba(30, 26, 22, 0.26);
+      font-size: 14px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+    }
+
+    .reader-title {
+      font-family: var(--serif-display);
+      font-weight: 400;
+      font-size: 28px;
+      line-height: 1.14;
+      letter-spacing: -0.012em;
+      color: var(--ink);
+      margin: 0 0 8px;
+    }
+
+    .reader-byline {
+      font-family: var(--serif);
+      font-style: italic;
+      font-size: 15px;
+      line-height: 1.32;
+      color: var(--ink-muted);
+      margin: 0 0 20px;
+      padding-bottom: 15px;
+      border-bottom: 1px solid var(--rule);
+    }
+
+    .reader-prose {
+      font-family: var(--serif);
+      font-size: 16.5px;
+      line-height: 1.37;
+      letter-spacing: -0.003em;
+      color: var(--ink);
+    }
+
+    .lead-caps {
+      font-variant: small-caps;
+      letter-spacing: 0.06em;
+      font-size: 17px;
+    }
+
+    .reader-prose p {
+      margin: 0 0 0.86em;
+    }
+
+    .reader-prose p:last-child {
+      margin-bottom: 0;
+    }
+
+    .reader-prose h3 {
+      font-family: var(--serif);
+      font-weight: 600;
+      font-size: 17px;
+      line-height: 1.28;
+      margin: 1.35em 0 0.45em;
+    }
+
+    .reader-prose h3:first-child {
+      margin-top: 0.2em;
+    }
+
+    /* Excerpt & Literary Print Formatting */
+    .excerpt-banner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px 16px;
+      padding: 9px 13px;
+      margin-bottom: 18px;
+      border: 1px solid var(--rule);
+      background: rgba(226, 216, 198, 0.44);
+      font-size: 13.5px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      line-height: 1.32;
+      color: var(--ink-muted);
+    }
+
+    .verse-block {
+      margin: 0.6em 0 1.15em;
+    }
+
+    .verse-stanza {
+      margin: 0 0 0.92em;
+      font-family: var(--serif);
+      font-size: 17px;
+      line-height: 1.33;
+      color: var(--ink);
+    }
+
+    .verse-stanza:last-child {
+      margin-bottom: 0;
+    }
+
+    .verse-line {
+      display: block;
+      padding-left: 1.25em;
+      text-indent: -1.25em;
+    }
+
+    .ellipsis-mark {
+      font-size: 14px;
+      letter-spacing: 0.16em;
+      color: var(--ink-faint);
+      margin: 0.75em 0;
+    }
+
+    .section-ornament {
+      text-align: center;
+      font-family: var(--serif);
+      font-size: 15px;
+      color: var(--ink-faint);
+      margin: 1.2em 0;
+      letter-spacing: 0.25em;
+    }
+
+    .editorial-quote {
+      border-left: 1.5px solid rgba(30, 26, 22, 0.44);
+      padding: 2px 0 2px 16px;
+      margin: 1.05em 0;
+    }
+
+    .editorial-quote p {
+      margin: 0 0 0.55em;
+      line-height: 1.35;
+    }
+
+    .editorial-quote p:last-child {
+      margin-bottom: 0;
+    }
+
+    .quote-rubric {
+      display: block;
+      font-size: 13.5px;
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+      margin-bottom: 5px;
+    }
+
+    .source-dispatch {
+      margin-top: 1.35em;
+      padding: 14px 16px;
+      border-top: 1px solid var(--rule-strong);
+      border-bottom: 1px solid var(--rule-strong);
+      background: rgba(226, 216, 198, 0.36);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px 16px;
+    }
+
+    .source-dispatch-label {
+      font-size: 14px;
+      line-height: 1.34;
+      color: var(--ink-muted);
+    }
+
+    .source-dispatch-link {
+      font-family: var(--sans-bold);
+      font-weight: 700;
+      font-size: 12px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--ink);
+      text-decoration: underline dotted;
+      text-underline-offset: 3px;
+    }
+
+    .source-dispatch-link:hover {
+      text-decoration-style: solid;
+    }
+
+    /* Vitae Structured Entries */
+    .cv-item {
+      margin: 0 0 0.72em;
+      line-height: 1.34;
+    }
+
+    .cv-year {
+      font-size: 14.5px;
+      color: var(--ink-muted);
+      margin-right: 6px;
+    }
+
+    /* Editorial Note Card & Contact Ledger Card */
+    .note-card {
+      padding: 22px 38px;
+    }
+
+    .note-card p {
+      font-family: var(--serif);
+      font-size: 16.5px;
+      line-height: 1.36;
+      color: var(--ink);
+      margin: 0;
+    }
+
+    .contact-sheet-card {
+      padding: 34px 42px 30px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .contact-ledger {
+      display: flex;
+      flex-direction: column;
+      border-top: 1px solid var(--rule-strong);
+      margin: 6px 0 18px;
+    }
+
+    .contact-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px 20px;
+      padding: 13px 0;
+      border-bottom: 1px solid var(--rule);
+    }
+
+    .contact-mono {
+      font-size: 15px;
+      letter-spacing: 0.03em;
+      color: var(--ink);
+    }
+
+    .contact-foot-note {
+      font-family: var(--serif);
+      font-style: italic;
+      font-size: 15px;
+      line-height: 1.35;
+      color: var(--ink-muted);
+      margin: 0;
+    }
+
+    /* Dramatic Playscript Excerpt Formatting */
+    .stage-dir {
+      font-family: var(--serif);
+      font-style: italic;
+      font-size: 16px;
+      line-height: 1.35;
+      color: var(--ink-muted);
+      margin: 0.75em 0;
+    }
+
+    .dialogue-line {
+      margin: 0 0 0.62em;
+      line-height: 1.35;
+    }
+
+    .speaker-cue {
+      font-size: 13px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--ink);
+      margin-right: 8px;
+    }
+
+    .dotted-ref {
+      text-decoration: underline dotted;
+      text-underline-offset: 3px;
+      text-decoration-thickness: 1px;
+    }
+
+    .boxed-phrase {
+      border: 1px solid rgba(31, 27, 23, 0.55);
+      padding: 0 3px 1px;
+    }
+
+    .inline-link {
+      color: inherit;
+      text-decoration: underline dotted;
+      text-underline-offset: 3px;
+    }
+
+    .inline-link:hover {
+      text-decoration-style: solid;
+    }
+
+    /* Mobile adaptation */
+    @media (max-width: 680px) {
+      .folder-rack {
+        flex-direction: column;
+        overflow-y: auto;
+        border: none;
+      }
+
+      .cover-spine {
+        flex: 0 0 auto;
+        width: 100%;
+        height: auto;
+        padding: 18px 18px 14px;
+        border-right: none;
+        border-bottom: 1px solid var(--rule-strong);
+      }
+
+      .spine-name-wrap {
+        justify-content: flex-start;
+        padding: 10px 0;
+      }
+
+      .spine-name, .spine-vertical-detail {
+        writing-mode: horizontal-tb;
+      }
+
+      .spine-name {
+        font-size: 2.4rem;
+      }
+
+      .cover-spine .folder-tab {
+        display: none;
+      }
+
+      .folder-col {
+        flex-direction: column;
+        min-height: 136px;
+        width: 100%;
+        flex: 1 0 auto;
+        border-right: none;
+        border-bottom: 1px solid var(--rule-strong);
+      }
+
+      .folder-divider {
+        flex: 0 0 38px;
+        width: 100%;
+        height: 38px;
+        flex-direction: row;
+        justify-content: space-between;
+        align-items: center;
+        padding: 0 16px;
+        border-right: none;
+        border-bottom: 1px solid var(--rule);
+      }
+
+      .folder-divider .folder-tab {
+        position: static;
+        width: auto;
+        height: auto;
+        clip-path: none;
+        filter: none;
+        background: none;
+      }
+
+      .folder-tab-text, .divider-foot-code {
+        writing-mode: horizontal-tb;
+      }
+
+      .folder-sunken-header {
+        writing-mode: horizontal-tb;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        font-size: 2.8rem;
+      }
+
+      .about-card {
+        grid-template-columns: 1fr;
+      }
+
+      .about-photo {
+        max-width: 180px;
+      }
+
+      .title-card, .entry-card, .calling-card, .about-card, .reader-sheet {
+        padding: 24px 20px;
+      }
+    }
