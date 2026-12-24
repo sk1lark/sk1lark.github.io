@@ -3,6 +3,7 @@ window.__MEDIA__ = {
   "photo2": "./assets/photo2.jpg",
   "photo3": "./assets/photo3.jpg",
   "photo4": "./assets/photo4.jpg",
+  "photo5": "./assets/photo5.jpg",
   "headshot": "./assets/headshot.jpg",
   "cottonTex": "./assets/cottonTex.jpg",
   "folderTex": "./assets/folderTex.jpg",
@@ -881,10 +882,99 @@ window.__MEDIA__ = {
         ]
       },
       {
+        id: 'research',
+        label: 'Research',
+        sunkenTitle: 'Research',
+        roman: 'SEC. IV',
+        tabTop: 17,
+        photo: 'photo5',
+        photoPos: '60% 50%',
+        headerLeft: 'COMPUTATION, MEMORY',
+        conj: 'and',
+        headerRight: 'LITERARY VOICE',
+        deboss: 'Research',
+        colophon: 'Computational poetics, autobiographical memory, and revision',
+        entries: [
+          {
+            id: 'ame',
+            metaLabel: 'RESEARCH PROJECT:',
+            metaValue: 'December 2026 · Computational Poetics',
+            genre: 'System Design',
+            title: '<i>âme</i>: Simulating Literary Consciousness through Memory and Revision',
+            summary: 'A local writing studio that builds an author from dated memories, recalls them by association, and revises each draft through readers who cannot see one another’s reasoning. On what a literary voice is made of, and why a paragraph of style adjectives cannot supply one.',
+            leftKey: 'Form',
+            leftVal: 'RESEARCH & SOFTWARE',
+            rightKey: 'Project',
+            rightVal: 'ÂME',
+            byline: 'By Hayden Park — Johns Hopkins University, December 2026',
+            bodyHtml: `
+              <div class="excerpt-banner">
+                <span>PROJECT OVERVIEW · SYSTEM DESIGN</span>
+              </div>
+
+              <p><span class="lead-caps">Poems written by language models</span> tend to share a set of habits: adjectives in pairs, negative parallelisms, cold radiators and chipped mugs, and a closing line that explains what the poem has already shown. <i>âme</i> (French for <i>soul</i>) begins from the premise that these habits come from the way the text is composed. A model given a paragraph of stylistic instructions writes from left to right in a single pass, with no past to draw on and no estranged second reading.</p>
+              <p>A living writer’s voice accumulates over decades of events, books, avoidances, and physical habit, and it is then cut into shape by revision. <i>âme</i> models both halves of that process. The guiding image is the terracotta army at Xi’an, whose faces differ because each was modeled as an individual.</p>
+
+              <h3>Why I Built It</h3>
+              <p>Writers already have tools such as Sudowrite, which can describe, expand, and rewrite a passage on request. I wanted to build something better for the writer who is stuck. Tools of that kind work mostly by adding: more description, more sentences, more options. <i>âme</i> spends its effort before and after the sentence, on what the writer remembers and on what the draft can lose.</p>
+              <p>The push I have in mind is the one a good reader gives. It might be a question about a room you had forgotten, a link between two years of your life, or a cold reading that finds the line where the poem ended. Because the archive is built from the author’s own answers, the material that comes back <span class="dotted-ref">already belongs to them</span>. My goal is help that feels organic to the person using it, and that sends them back to their own page with something to say.</p>
+
+              <div class="editorial-quote">
+                <span class="quote-rubric">A NOTE ON MY OWN WRITING:</span>
+                <p>I do not use AI to write my poetry, fiction, or essays. Everything collected in this portfolio is my own work. <i>âme</i> is a research project, and the drafts it generates in testing are experiments that I keep separate from my writing.</p>
+              </div>
+
+              <div class="section-ornament">§</div>
+
+              <h3>I. The Archive</h3>
+              <p>Every author in <i>âme</i> starts empty. The studio asks 130 short, plain questions across six chapters: present life and background, speech habits, drafting and revision, reading, unresolved events, and the senses. The answers are stored as dated records in five streams: personal history, reading and research, emotional history, sensory experience, and finished work. Where a life has gaps, a seeded simulator can propose a schedule of episodes between the known points.</p>
+              <p>The design borrows from research on memory. Records sit at different levels of specificity, from whole periods of a life down to single sensory events, after Conway and Pleydell-Pearce’s self-memory system. A later record can revise an earlier one while <span class="dotted-ref">both accounts survive side by side</span>, an analogue of reconsolidation. Some memories carry a measure of avoidance along with the sensory cue that brings them back uninvited. Reading is recorded by the structural move a writer took from a book, following Harold Bloom’s account of influence.</p>
+
+              <h3>II. Associative Recall</h3>
+              <p>Given a brief, <i>âme</i> scores each memory available at that point in the author’s life on six features:</p>
+              <div class="editorial-quote">
+                <span class="quote-rubric">RETRIEVAL WEIGHTS:</span>
+                <p>Shared language with the brief, +0.30<br/>Shared relational structure, +0.25<br/>Shared senses, +0.15<br/>Unfinished concerns, +0.15<br/>Ease of access, +0.15<br/>Recent literal reuse, −0.25</p>
+              </div>
+              <p>The second feature follows Dedre Gentner’s structure-mapping theory of analogy, so two events can be linked by the relations inside them even when they share few nouns. Memories are then sampled from a softmax distribution at a temperature of 0.18. The strongest association usually surfaces, and a less obvious one sometimes does. The penalty on reuse keeps the author from returning to the same anecdote in every poem.</p>
+
+              <h3>III. The Biographical Firewall</h3>
+              <p>A model that has been handed a biography tends to recite it, and hometowns, schools, and childhood lessons turn up in every draft. With the biography removed, the poems go slack and describe traffic. <i>âme</i> places a firewall between the archive and the page. Unless the piece is explicitly memoir, proper nouns and overused hobbies from the archive are blocked, and what passes through is <span class="boxed-phrase">the emotional pressure behind the memory</span>. A separate module measures sentence lengths and function words in the author’s own entries, drawing on James Pennebaker’s work on pronouns and style.</p>
+
+              <h3>IV. Seven Passes</h3>
+              <p>Composition is divided among seven passes separated by five context boundaries, so that a later reader never inherits an earlier one’s justifications.</p>
+              <p><b>Passes 1–3</b> read the commission, collect concrete scraps, and hold competing interpretations open before any verse is written.</p>
+              <p><b>Pass 4</b> writes the first draft.</p>
+              <p><b>Pass 5</b> is a cold reading. The critic receives the manuscript with no biography attached, alongside a rule-based audit for the constructions catalogued at tropes.fyi, stock props, staged vulnerability, and endings that explain themselves. The audit also checks for patterns associated with AI-text detectors.</p>
+              <p><b>Pass 6</b> produces rival revisions in parallel, then repairs whatever the audit still flags.</p>
+              <p><b>Pass 7</b> shuffles the anonymized drafts and chooses among them blind. Craft preferences that hold up are kept for the author’s later work.</p>
+              <p>The arrangement follows Bereiter and Scardamalia’s distinction between <i>knowledge-telling</i>, in which a novice writes down what comes to mind until it runs out, and <i>knowledge-transforming</i>, in which trouble on the page changes what the writer thinks.</p>
+
+              <h3>V. Laws of the Cut</h3>
+              <p>Five editing rules govern revision. Stop on the dramatic turn. Delete signposts such as “instead of” once the scene has made the contrast. Check that every physical detail is possible from where the speaker stands. Prefer the words a person would say aloud. Break lines on the breath.</p>
+
+              <div class="section-ornament">§</div>
+
+              <h3>The Software</h3>
+              <p><i>âme</i> runs locally as a Python and SQLite workbench with a browser studio for the interview, the archive, and the finished manuscripts. This page describes the design of the system and reports no evaluation results.</p>
+
+              <h3>Selected Sources</h3>
+              <p>C. Bereiter and M. Scardamalia, <i>The Psychology of Written Composition</i> (1987).<br/>
+              H. Bloom, <i>The Anxiety of Influence</i> (1973).<br/>
+              M. A. Conway and C. W. Pleydell-Pearce, “The Construction of Autobiographical Memories in the Self-Memory System,” <i>Psychological Review</i> 107 (2000).<br/>
+              D. Gentner, “Structure-Mapping: A Theoretical Framework for Analogy,” <i>Cognitive Science</i> 7 (1983).<br/>
+              K. Nader, G. E. Schafe, and J. E. Le Doux, “Fear Memories Require Protein Synthesis in the Amygdala for Reconsolidation after Retrieval,” <i>Nature</i> 406 (2000).<br/>
+              J. W. Pennebaker, <i>The Secret Life of Pronouns</i> (2011).<br/>
+              J. M. G. Williams et al., “Autobiographical Memory Specificity and Emotional Disorder,” <i>Psychological Bulletin</i> 133 (2007).</p>
+            `
+          }
+        ]
+      },
+      {
         id: 'vitae',
         label: 'Vitae',
         sunkenTitle: 'Vitae',
-        roman: 'SEC. IV',
+        roman: 'SEC. V',
         tabTop: 34,
         photo: 'photo3',
         headerLeft: 'PRIZES, BIBLIOGRAPHY',
@@ -976,7 +1066,7 @@ window.__MEDIA__ = {
         id: 'about',
         label: 'About',
         sunkenTitle: 'About',
-        roman: 'SEC. V',
+        roman: 'SEC. VI',
         tabTop: 12,
         photo: 'headshot',
         headerLeft: 'BIOGRAPHY, INTERVIEW',
@@ -1036,7 +1126,7 @@ window.__MEDIA__ = {
         id: 'contact',
         label: 'Contact',
         sunkenTitle: 'Contact',
-        roman: 'SEC. VI',
+        roman: 'SEC. VII',
         tabTop: 26,
         photo: 'photo2',
         photoPos: '20% 78%',
