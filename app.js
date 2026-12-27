@@ -896,6 +896,33 @@ window.__MEDIA__ = {
         colophon: 'Computational poetics, autobiographical memory, and revision',
         entries: [
           {
+            id: 'who-gets-to-explain-the-silence',
+            metaLabel: 'RESEARCH PAPER:',
+            metaValue: 'December 2026 · Contemporary Fiction',
+            genre: 'Literary Criticism',
+            title: 'Who Gets to Explain the Silence? <br/><i>Interpretive Initiative in Sally Rooney and Tony Tulathimutte</i>',
+            summary: 'A study of how characters in contemporary fiction explain the meaning of a statement or silence, and what remains unresolved when their explanations diverge. Email Hayden Park to request the full manuscript.',
+            leftKey: 'Form',
+            leftVal: 'RESEARCH PAPER',
+            rightKey: 'Status',
+            rightVal: 'MANUSCRIPT',
+            byline: 'By Hayden Park — Johns Hopkins University, December 2026',
+            bodyHtml: `
+              <div class="excerpt-banner">
+                <span>RESEARCH PAPER · LITERARY CRITICISM</span>
+              </div>
+
+              <p><span class="lead-caps">When a fictional character</span> explains what a conversation meant, the reader may still have reason to doubt that explanation. This paper develops the concept of <i>interpretive initiative</i>: the act of proposing what a statement or silence means and what follows from it.</p>
+
+              <p>Through close readings of Sally Rooney’s <i>Normal People</i> and <i>Beautiful World, Where Are You</i>, and Tony Tulathimutte’s “The Feminist,” the paper examines how first exchanges, later accounts of those exchanges, and private assessments available only to the reader can come apart. It considers subtext in the discrepancy between an explicit account of what happened and the desires or alternative interpretations that account leaves unspoken.</p>
+
+              <div class="section-ornament">§</div>
+
+              <h3>Request the Paper</h3>
+              <p>The full manuscript is available on request. To request a copy, please email Hayden Park at <a class="inline-link" href="mailto:hpark119@jh.edu?subject=Paper%20request%3A%20Who%20Gets%20to%20Explain%20the%20Silence%3F">hpark119@jh.edu</a>.</p>
+            `
+          },
+          {
             id: 'ame',
             metaLabel: 'RESEARCH PROJECT:',
             metaValue: 'December 2026 · Computational Poetics',
