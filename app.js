@@ -449,6 +449,41 @@ window.__MEDIA__ = {
             `
           },
           {
+            id: 'before-the-water-gets-warm',
+            metaLabel: 'COMPOSED IN:',
+            metaValue: 'December 2026 · Ars Poetica',
+            genre: 'Personal Essay',
+            title: "Before the Water Gets Warm",
+            summary: 'An ars poetica on the small dishonesties of verse, and the temptation to mistake restraint for truth: “Ten clean syllables can make an ugly afternoon look calm.”',
+            leftKey: 'Form',
+            leftVal: 'ARS POETICA',
+            rightKey: 'Format',
+            rightVal: 'COMPLETE ESSAY',
+            byline: 'By Hayden Park — December 2026',
+            bodyHtml: `
+              <div class="excerpt-banner">
+                <span>COMPLETE ESSAY · ARS POETICA</span>
+                <span>DECEMBER 2026</span>
+              </div>
+
+              <p><span class="lead-caps">What is poetry even worth to anybody now?</span> In this New York apartment, the water out of the shower takes forever to get warm, four or five minutes most nights, and it's a bit of a spectacle how long I sit naked on the bed with my laptop out while the water runs in the bathroom down the hall.</p>
+
+              <p>Monday, I tried putting down an ars poetica of my own when I opened a blank file before bed. When I was younger I thought poets were better than regular people at saying what happened to them. Without any clothes on tonight, Monday's page doesn't sound true to me at all. People in school talked about verse and left every bad motive out at the door—poets didn't flatter themselves, they'd said, none of the cheap excuses ever counted in real poetry—and so we read pastoral elegies and learned the meters, read about Grecian urns, read about daffodils, about tigers in the night and albatrosses hung around a neck, about two roads and woods in snow.</p>
+
+              <p>On my own laptop I cut out my bad temper all week. Ten clean syllables can make an ugly afternoon look calm. Everybody in school repeats "A poem should not mean / But be" from MacLeish, and nobody repeats "Not true" six lines above "But be." MacLeish puts the word "should" on one short page six times. In twelfth grade my teacher was given to the exhausting and puzzling habit of assigning memory drills. As worksheets were passed around, I copied notes with one hand and held a poetry book under my desk with the other. My grades probably suffered, yet my teachers were kind enough to overlook it, and in that way I read Bishop and Frank O'Hara over and over and over again; in that way, in fact, I read just about every modern poet I could get my hands on—except Archibald MacLeish, mostly because his famous school poem was the only page everyone in class was told to admire.</p>
+
+              <p>Sometimes I'm stoic and forgiving in my stanzas. Other times, heat rises up my neck and I fall uncharacteristically silent on the page. Often, I'm wearing a giant wool sweater at my desk, because even in the grip of melodrama it's important to have warm elbows in December. I never yell in verse or say, how dare they. In some of my own drafts, the person I'm mad at doesn't even know that I'm mad. I come home on a night when nobody's around and fix my line breaks before scrubbing the entire counter, including the toaster tray. That's the kind of poet I am in my notebook: the kind who, when slighted by the pettiest remark she ever heard at supper, comes home and scrubs a couplet and the toaster tray. What poise under fire! What grandeur of spirit! I don't know why I'd tell the whole truth in iambic meter when I'm reluctant to tell it at dinner for the sake of basic household peace.</p>
+
+              <p>When poets admit to bad motives they like to admit to the smallest ones—for instance, in three of my autumn drafts my speaker forgets a Sunday phone call from home out of sheer laziness and vanity and an unwillingness to separate grief from its old polite friend restraint. Putting a small slight in stanza one is coasting through a sentence—a minor enough dodge on paper, yet a dodge all the same. Speaking for myself, the whole reason I still write verse is not to coast through my entire week. Still, it's easy to admit that one clumsy line makes me wince; less easy to face the fact that in my folder there are whole stanzas, whole fights, whole evenings through which I coasted and for which MacLeish's "Not true" six lines above "But be" is truly the accurate term.</p>
+
+              <p>All semester I've been able to cheer myself up on dull weekdays by hoarding scraps of verse in which nobody talks in office English at all. Sometimes I find four lines by Elizabeth Bishop scribbled down the side of a receipt. Other days I read Frank O'Hara buying a bottle of Strega and a little Verlaine on Sixth Avenue right before everyone in the 5 Spot stops breathing. Occasionally, one short line ruins my whole afternoon.</p>
+
+              <p>Auden called Yeats "silly like us" in his elegy and wrote four lines down how "poetry makes nothing happen." He puts "Yourself" right after rich women and physical decay two lines above "poetry makes nothing happen" too. Five lines below that, Auden puts poetry down in a valley where "executives" never want to tamper. Frost ended "The Oven Bird" with "a diminished thing" under highway dust. Nobody puts "a diminished thing" up on an office wall in Manhattan.</p>
+
+              <p>Yeats complained in verse that spending hours stitching and unstitching one short line looked lazier than scrubbing flagstones on marrow-bones to "the noisy set" of "bankers, schoolmasters, and clergymen." The shower in the bathroom is finally hot now. I go in the bathroom to wash my hair and sit back down on my bed in a towel. I don't even comb my hair out before I reach for my laptop again. I don't even wash my own apartment floor unless company is coming over. Nobody in "the noisy set" asked me for an ars poetica anyway. My hair gets the bath towel wet on my shoulders. I toss Monday's sanctimonious page in the trash on my laptop and start over from the top.</p>
+            `
+          },
+          {
             id: 'essay-application',
             metaLabel: 'COMPOSED IN:',
             metaValue: 'December 27, 2025 · Cultural Criticism',
