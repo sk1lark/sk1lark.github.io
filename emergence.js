@@ -26,22 +26,47 @@
     const height = canvas.height = Math.round(width * box.height / box.width);
     const row = height / lines.length;
     const size = parseFloat(style.fontSize) * width / box.width;
-    const tracking = -.03 * size;
     ctx.font = '550 ' + size + 'px ' + style.fontFamily;
     const ascent = ctx.measureText('H').actualBoundingBoxAscent;
+
+    // Some engines include side bearings in text metrics. Sample the ink
+    // once per glyph to keep the same small gap on the actual pixel grid.
+    const cell = Math.ceil(size);
+    function inkBounds(c) {
+      ctx.clearRect(0, 0, cell, cell);
+      ctx.fillText(c, 0, Math.round((cell + ascent) / 2));
+      const ink = ctx.getImageData(0, 0, cell, cell).data;
+      let first = cell, last = 0;
+      for (let i = 0; i < cell * cell; i++) {
+        if (ink[4 * i + 3] < 48) continue;
+        first = Math.min(first, i % cell);
+        last = Math.max(last, i % cell);
+      }
+      return { first, width:last - first + 1 };
+    }
+    const words = lines.map(node => node.textContent.toUpperCase());
+    const bounds = new Map(Array.from(new Set(words.join('')), c => [c, inkBounds(c)]));
+    ctx.clearRect(0, 0, width, height);
     const range = document.createRange();
     lines.forEach((node, i) => {
       range.selectNodeContents(node);
       const target = range.getBoundingClientRect().width * width / box.width;
-      const chars = Array.from(node.textContent.toUpperCase());
-      const advances = chars.map(c => ctx.measureText(c).width + tracking);
-      ctx.save();
-      ctx.scale(target / advances.reduce((a,b) => a+b, 0), 1);
-      let x = 0;
-      chars.forEach((c,j) => {
-        ctx.fillText(c, x, Math.round(i * row + (row + ascent) / 2));
-        x += advances[j];
+      const chars = Array.from(words[i]);
+      // Tuck the diagonals of PA and AY into the preceding letter.
+      let pen = 0;
+      const origins = chars.map((c, j) => {
+        const glyph = bounds.get(c);
+        if (j) pen += size * (['PA','AY'].includes(chars[j-1] + c) ? -.055 : .052);
+        const origin = pen - glyph.first;
+        pen += glyph.width;
+        return origin;
       });
+      if (pen <= 0) return;
+      ctx.save();
+      ctx.translate(.065 * size, 0);
+      ctx.scale((target - .08 * size) / pen, 1);
+      const baseline = Math.round(i * row + (row + ascent) / 2);
+      chars.forEach((c, j) => ctx.fillText(c, origins[j], baseline));
       ctx.restore();
     });
 
