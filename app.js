@@ -69,3 +69,27 @@ if (search) {
     });
   });
 }
+
+// Leave a short pixel trail while the mouse crosses the specimen.
+const plate = document.querySelector('.plate');
+if (plate && Element.prototype.animate) {
+  const trailEnabled = matchMedia('(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)');
+  let lastX = 0, lastY = 0, lastTime = 0;
+  plate.addEventListener('pointermove', event => {
+    if (!trailEnabled.matches || event.pointerType !== 'mouse' ||
+        !event.target.matches('.specimen')) return;
+    const { clientX, clientY, timeStamp } = event;
+    if (timeStamp - lastTime < 36 || Math.hypot(clientX - lastX, clientY - lastY) < 21) return;
+    lastX = clientX;
+    lastY = clientY;
+    lastTime = timeStamp;
+    const echo = document.createElement('span');
+    const bounds = plate.getBoundingClientRect();
+    echo.className = 'cursor-echo';
+    echo.setAttribute('aria-hidden', 'true');
+    echo.style.transform = `translate(${clientX - bounds.left}px, ${clientY - bounds.top}px)`;
+    plate.append(echo);
+    const fade = echo.animate([{ opacity: .9 }, { opacity: 0 }], 165);
+    fade.onfinish = fade.oncancel = () => echo.remove();
+  });
+}

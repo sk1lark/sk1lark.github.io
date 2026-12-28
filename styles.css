@@ -1,12 +1,12 @@
 @import url('./editorial-fonts.css');
 
 :root {
-  --paper:#fafaf8;
-  --ink:#101010;
-  --muted:#53534f;
-  --rule:#c9c9c4;
-  --accent:#ef421b;
-  --link:#b7300c;
+  --paper:#fafcff;
+  --ink:#090c12;
+  --muted:#464f62;
+  --rule:#c4cddd;
+  --accent:#1648f3;
+  --link:#0a36db;
   --sans:'Inter','Helvetica Neue',Arial,sans-serif;
   --serif:'EB Garamond',Georgia,serif;
   --mono:'SFMono-Regular',Consolas,'Liberation Mono',monospace;
@@ -31,7 +31,7 @@ img { display:block; max-width:100%; height:auto }
 h1,h2,h3,h4,p,figure { margin:0; font-weight:400 }
 [hidden] { display:none!important }
 :focus-visible { outline:2px solid var(--link); outline-offset:5px }
-::selection { background:#ffb9a5; color:#111 }
+::selection { background:#aed7ff; color:#111 }
 .skip { position:fixed; z-index:100; top:-100px; left:10px; padding:10px; background:white }
 .skip:focus { top:10px }
 .shell { width:100%; max-width:var(--max); margin-inline:auto; padding-inline:var(--pad) }
@@ -43,7 +43,6 @@ h1,h2,h3,h4,p,figure { margin:0; font-weight:400 }
 .icon-external{display:inline-block;width:.82em;height:.82em;vertical-align:.02em;background:currentColor;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3 13L13 3M5 3h8v8' fill='none' stroke='black' stroke-width='1.65' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3 13L13 3M5 3h8v8' fill='none' stroke='black' stroke-width='1.65' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat}
 .icon-external { transition:transform .2s ease }
 a:hover .icon-external { transform:translate(2px,-2px) }
-.asterisk { display:inline-block; height:1em; width:1em; background:url('favicon.svg') center/contain no-repeat }
 .light { display:inline-block; width:8px; height:8px; background:var(--accent) }
 
 /* Masthead */
@@ -98,7 +97,7 @@ a:hover .icon-external { transform:translate(2px,-2px) }
   background:url('assets/globe.svg') center/contain no-repeat;
 }
 
-/* Frontispiece. The callout positions are relative to the book. */
+/* Frontispiece. The callout positions are relative to the butterfly. */
 .plate {
   --edge:max(var(--pad),calc((100% - var(--max))/2 + var(--pad)));
   --depth:clamp(clamp(610px,50vw,960px),calc(100svh - var(--mast)),clamp(680px,71vw,1150px));
@@ -115,22 +114,22 @@ a:hover .icon-external { transform:translate(2px,-2px) }
   justify-content:space-between;
   inset-inline:0;
   height:1px;
-  background:#1111110c;
+  background:#1439750e;
   padding-inline:var(--edge);
   z-index:-2;
 }
 .middle { top:50% }
 .bottom { bottom:0 }
 .ruler i { position:relative; display:block; width:1px; height:1px }
-.top i { height:var(--depth); background:#1111110c }
+.top i { height:var(--depth); background:#1439750e }
 .ruler i:after {
   position:absolute;
   content:"";
   inset:-5px auto auto -5px;
   width:11px;
   height:11px;
-  background:linear-gradient(#999 0 0) center/1px 100% no-repeat,
-             linear-gradient(#999 0 0) center/100% 1px no-repeat;
+  background:linear-gradient(#97a7bd 0 0) center/1px 100% no-repeat,
+             linear-gradient(#97a7bd 0 0) center/100% 1px no-repeat;
 }
 .identity { position:absolute; left:var(--edge); top:6% }
 .identity h1 {
@@ -139,34 +138,34 @@ a:hover .icon-external { transform:translate(2px,-2px) }
   text-transform:uppercase;
   letter-spacing:-.073em;
 }
-.identity .asterisk {
-  width:.34em;
-  height:.34em;
-  margin-left:.075em;
-  vertical-align:top;
-  margin-top:.07em;
-  transition:transform .7s ease;
-}
-.identity:hover .asterisk { transform:rotate(60deg) }
 .identity p { margin-top:1.25em; font-size:clamp(17px,1.48vw,28px); letter-spacing:-.05em }
 .specimen {
   position:absolute;
-  width:min(44vw,calc(var(--depth) * .82),792px);
+  width:min(43vw,calc(var(--depth) * .8),774px);
   aspect-ratio:1;
-  left:53%;
+  left:54%;
   top:48.5%;
-  mix-blend-mode:multiply;
   transform:translate(-50%,-50%);
+  mix-blend-mode:multiply;
 }
-.book {
+.morpho {
+  position:absolute;
+  inset:0;
   width:100%;
-  position:relative;
-  filter:brightness(1.018);
-  animation:drift 9s ease-in-out infinite;
+  height:100%;
+  object-fit:contain;
+  transform:rotate(-13deg);
+  pointer-events:none;
 }
-@keyframes drift {
-  0%,100% { transform:translateY(0) rotate(0) }
-  50% { transform:translateY(-1.25%) rotate(.65deg) }
+.cursor-echo {
+  position:absolute;
+  top:0;
+  left:0;
+  width:24px;
+  height:24px;
+  background:url("favicon.svg") center/contain no-repeat;
+  opacity:0;
+  pointer-events:none;
 }
 .pin {
   --line:clamp(70px,9.5vw,158px);
@@ -176,9 +175,9 @@ a:hover .icon-external { transform:translate(2px,-2px) }
   align-items:flex-end;
   transition:color .18s;
 }
-.pin-writing { right:89%; top:56%; flex-direction:row-reverse }
-.pin-research { left:85%; bottom:77%; align-items:flex-start }
-.pin-work { left:87%; top:54% }
+.pin-writing { right:77%; top:60%; flex-direction:row-reverse }
+.pin-research { left:77%; bottom:76%; align-items:flex-start }
+.pin-work { left:81%; top:57% }
 .pin svg { width:var(--line); height:var(--rise); overflow:visible }
 .pin path { stroke:currentColor; stroke-width:1; vector-effect:non-scaling-stroke; fill:none }
 .pin-label {
@@ -194,7 +193,7 @@ a:hover .icon-external { transform:translate(2px,-2px) }
   margin-bottom:-.5px;
   white-space:nowrap;
 }
-.pin-label small { font-size:.78em }
+.pin-label small { color:var(--link); font-size:.8em }
 .pin-label small:before { content:"[" }
 .pin-label small:after { content:"]" }
 .pin-label .icon-external { width:1em; height:1em }
@@ -209,12 +208,15 @@ a:hover .icon-external { transform:translate(2px,-2px) }
   display:grid;
   place-items:center;
 }
-.anchor:before { content:""; width:8px; height:8px; background:currentColor }
+.anchor:before { content:""; width:8px; height:8px; background:var(--accent) }
 .pin-writing .anchor { top:-8px; right:-8px }
 .pin-research .anchor { bottom:-8px; left:-8px }
 .pin-work .anchor { top:-8px; left:-8px }
 .pin:hover,.pin:focus-visible,.new-essay:hover .teaser-title { color:var(--link) }
-.pin:hover .anchor:before { background:var(--accent) }
+.pin:is(:hover,:focus-visible) .anchor { background:var(--link) }
+.pin:is(:hover,:focus-visible) .anchor:before { background:white }
+.teaser img,.essay img { filter:grayscale(1) contrast(1.06) sepia(.2) hue-rotate(170deg) saturate(1.85) }
+
 
 .new-essay,.profile { position:absolute; bottom:6.4% }
 .new-essay { left:var(--edge); width:clamp(275px,22.2vw,406px) }
@@ -251,7 +253,7 @@ a:hover .icon-external { transform:translate(2px,-2px) }
   font-size:12px;
   height:19px;
 }
-.profile-tag { left:0; padding:0 7px; background:var(--ink); color:white }
+.profile-tag { left:0; padding:0 7px; background:var(--link); color:white }
 .profile-arrow { right:0; width:19px; border:1px solid; text-align:center; line-height:15px }
 .profile-text { display:block; font:400 clamp(13px,1vw,17px)/1.18 var(--mono); letter-spacing:-.035em }
 .socials { display:flex; align-items:center; gap:4px; margin-top:9px; font-size:clamp(11px,.85vw,14px) }
@@ -279,7 +281,6 @@ a:hover .icon-external { transform:translate(2px,-2px) }
 .button.primary,.button.secondary:hover { background:var(--ink); color:white; border-color:var(--ink) }
 .button.primary:hover { background:var(--link); border-color:var(--link) }
 .chapter { display:flex; align-items:center; justify-content:space-between; position:relative }
-.chapter .asterisk { position:absolute; left:50%; transform:translateX(-50%); font-size:28px }
 .chapter a:hover { color:var(--link) }
 .projects h2,.selections h2 {
   font:400 min(11.3vw,202px)/.94 var(--serif);
@@ -324,9 +325,20 @@ a:hover .icon-external { transform:translate(2px,-2px) }
   font-weight:460;
   text-wrap:balance;
 }
-.web-icon { display:inline-block; width:1.27em; height:.79em; vertical-align:-.035em; background:url('assets/globe.svg') no-repeat center/contain; transform:rotate(-15deg) }
+.web-icon { display:inline-block; vertical-align:-.14em; width:1.2em; margin-inline:.04em; mix-blend-mode:multiply }
 .marked { white-space:nowrap; position:relative }
 .marked:after { content:""; position:absolute; left:-.04em; right:-.06em; bottom:.06em; height:.055em; background:var(--accent); transform:rotate(-2deg) }
+.marked:before {
+  content:"";
+  position:absolute;
+  top:82%;
+  left:87%;
+  width:.48em;
+  height:.48em;
+  background:url('favicon.svg') center/contain no-repeat;
+  z-index:1;
+  pointer-events:none;
+}
 .byline { font-size:14px; letter-spacing:-.02em; color:var(--muted) }
 .byline .icon-external { margin-left:.35em }
 .bio-details { margin:clamp(28px,3.6vw,62px) 0 22px; display:grid; grid-template-columns:1fr 1fr; gap:6%; border-top:1px solid var(--rule); padding-top:20px }
@@ -338,16 +350,16 @@ a:hover .icon-external { transform:translate(2px,-2px) }
 /* Project spread */
 .projects,.site-footer { background:var(--ink); color:var(--paper) }
 .projects,.selections { padding-block:clamp(50px,6vw,108px) }
-.projects :focus-visible,.site-footer :focus-visible,.essay:focus-visible { outline-color:var(--accent) }
+.projects :focus-visible,.site-footer :focus-visible,.essay:focus-visible { outline-color:#98cfff }
 .work-grid { display:grid; grid-template-columns:1fr 1fr; gap:2.8vw }
 .project { display:block; border-top:1px solid #777 }
-.project .chapter { padding:14px 0; color:#e6e6e2 }
+.project .chapter { padding:14px 0; color:#e4eafe }
 .preview { overflow:hidden; aspect-ratio:2047/1019; width:100%; position:relative }
 .preview>img,.jacket { transition:transform .65s cubic-bezier(.3,.6,.3,1) }
 .project:hover .preview>img { transform:scale(1.02) }
-.review-art { display:grid; grid-template-columns:1fr 1.37fr; background:#670c12; color:#fff4df; align-items:center }
+.review-art { display:grid; grid-template-columns:1fr 1.37fr; background:#142e6d; color:#edf7ff; align-items:center }
 .jacket { width:100%; height:100%; position:relative; overflow:hidden }
-.jacket img { position:absolute; width:120%; max-width:none; height:90%; object-fit:cover; top:50%; left:50%; transform:translate(-50%,-50%) rotate(-90deg); filter:sepia(.45) }
+.jacket img { position:absolute; width:120%; max-width:none; height:90%; object-fit:cover; top:50%; left:50%; transform:translate(-50%,-50%) rotate(-90deg); filter:grayscale(1) sepia(.38) hue-rotate(164deg) saturate(2.8) }
 .project:hover .jacket { transform:scale(.94) }
 .review-type { font:400 min(4.84vw,88px)/.8 var(--serif); letter-spacing:-.064em; text-align:center; padding-bottom:.18em }
 .review-type>span { display:block; font-size:.6em; margin-bottom:.12em; letter-spacing:-.055em }
@@ -362,16 +374,17 @@ a:hover .icon-external { transform:translate(2px,-2px) }
   letter-spacing:-.065em;
 }
 .project h3 .icon-external { font-size:.78em; flex-shrink:0 }
-.project p { color:#d0d0cc; max-width:56ch }
+.project p { color:#cdd2df; max-width:56ch }
 .work-links { display:flex; justify-content:space-between; gap:10px; margin-top:clamp(42px,5vw,90px) }
-.work-links a:hover,.site-footer a:hover { color:#ff7753 }
+.work-links a:hover,.site-footer a:hover { color:#95ccff }
 
 /* Reading list */
 .essay { position:relative; display:flex; flex-direction:column; align-items:start; background:#131313; color:white; padding:3.2%; isolation:isolate; min-height:min(37vw,646px); margin-bottom:clamp(48px,5vw,90px); overflow:hidden }
 .essay .chapter { width:100%; margin-bottom:auto }
+.essay .chapter span:last-child { background:#090c12d9; padding:3px 6px }
 .essay .light { margin-right:7px }
 .essay img { width:82%; height:100%; top:0; right:0; position:absolute; object-fit:cover; z-index:-2; transition:transform .65s }
-.essay:after { content:""; position:absolute; inset:0; background:linear-gradient(90deg,#080808 0%,#080808 17.9%,transparent 69%); z-index:-1 }
+.essay:after { content:""; position:absolute; inset:0; background:linear-gradient(90deg,var(--ink) 18%,rgba(9,12,18,.8) 33%,transparent 75%); z-index:-1 }
 .essay:hover img { transform:scale(1.025) }
 .essay h3 { font:400 min(11.5vw,205px)/.88 var(--serif); letter-spacing:-.058em; margin-left:-.04em; margin-top:.27em }
 .essay p { font-size:clamp(22px,2.25vw,40px); letter-spacing:-.055em; max-width:15em; line-height:1.04; margin:.42em 0 1.2em; text-wrap:balance }
@@ -394,9 +407,17 @@ a:hover .icon-external { transform:translate(2px,-2px) }
 
 /* Colophon */
 .site-footer { padding-top:clamp(45px,5vw,80px) }
+.credits { margin-bottom:20px; color:#cdd2df; font-size:14px }
+.credits summary { cursor:pointer; padding-block:10px; width:max-content; list-style:none }
+.credits summary::-webkit-details-marker { display:none }
+.credits summary:before { content:"[+]"; color:#95ccff; margin-right:8px }
+.credits[open] summary:before { content:"[−]" }
+.credits summary:hover { color:#95ccff }
+.credits ul { list-style:none; padding:0; margin:.6em 0 1.6em }
+.credits li { margin:.45em 0 }
+.credits a { text-decoration:underline; text-underline-offset:3px }
 .footer-grid { display:grid; grid-template-columns:2fr 1fr 1fr; gap:3vw; padding-bottom:clamp(46px,5.5vw,100px) }
 .footer-wordmark { font:400 clamp(44px,6.6vw,118px)/.95 var(--serif); letter-spacing:-.065em }
-.footer-wordmark:after { content:""; display:inline-block; width:.36em; height:.36em; margin-left:.09em; vertical-align:top; margin-top:.09em; background:url('favicon.svg') center/contain no-repeat }
 .footer-desc { margin-top:16px; color:#c0c0bc; letter-spacing:-.025em; font-size:15px }
 .footer-list { display:flex; flex-direction:column; align-items:flex-start; gap:8px; font-size:clamp(15px,1.1vw,19px); line-height:1.28; letter-spacing:-.02em }
 .footer-list .small { display:block; color:#b5b5b3; margin-bottom:10px }
@@ -414,7 +435,7 @@ a:hover .icon-external { transform:translate(2px,-2px) }
   margin:.19em 0 .14em -.055em;
   letter-spacing:-.075em;
 }
-.section-heading em { display:inline-block; width:.34em; height:.34em; vertical-align:top; margin:.09em 0 0 .11em; color:transparent; background:url("favicon.svg") no-repeat center/contain }
+.section-heading em { font-style:normal; color:var(--accent) }
 .page-intro p { color:var(--muted); max-width:60ch; font-size:clamp(17px,1.5vw,25px); line-height:1.35; letter-spacing:-.035em }
 .archive-toolbar,.filter-links,.archive-search,.group-title,.vitae-buttons { display:flex; gap:20px; align-items:center; flex-wrap:wrap }
 .archive-toolbar { padding:14px 0; justify-content:space-between; border-block:1px solid; margin-bottom:15px }
@@ -497,7 +518,7 @@ a:hover .icon-external { transform:translate(2px,-2px) }
 .editorial-quote { padding-left:1em; border-left:2px solid var(--accent); margin-block:1.4em }
 .quote-rubric { display:block; font:400 12px/1.5 var(--mono); margin-bottom:10px; color:var(--link) }
 .dotted-ref { border-bottom:1px dotted var(--ink) }
-.boxed-phrase { background:#f8e6de }
+.boxed-phrase { background:#d7edff }
 .reader-bottom { margin-top:48px; border-top:1px solid; padding-top:22px; font-size:14px }
 
 @media (max-width:1100px) {
@@ -512,7 +533,7 @@ a:hover .icon-external { transform:translate(2px,-2px) }
   .specimen { width:48vw; top:46% }
   .pin { --line:7vw }
   .pin-research { left:78%; --line:10vw }
-  .pin-work { left:86%; --line:9.5vw }
+  .pin-work { left:80%; --line:9.5vw }
 }
 
 @media (max-width:760px) {
@@ -531,7 +552,7 @@ a:hover .icon-external { transform:translate(2px,-2px) }
   .js .nav-main.open { display:grid; grid-template-columns:1fr; gap:0; max-height:calc(100svh - var(--mast)); overflow:auto }
   .js .nav-main a { border-top:1px solid var(--rule); font-size:24px; padding:10px 2px; display:flex; align-items:center; justify-content:space-between }
   .js .nav-main a:after { content:"↗"; font:18px var(--mono) }
-  .pin-label:after { content:""; position:absolute; inset:-7px -3px }
+  .pin-label:after { content:""; position:absolute; inset:-10px -5px }
   .pin-label { position:relative }
   .js .nav-toggle {
     display:flex;
@@ -556,7 +577,7 @@ a:hover .icon-external { transform:translate(2px,-2px) }
     padding:6vw var(--pad) 32px;
     min-height:calc(100svh - var(--mast));
   }
-  .ruler.top { top:0; height:100%; background:linear-gradient(#1111110c,#1111110c) top/100% 1px no-repeat }
+  .ruler.top { top:0; height:100%; background:linear-gradient(#1439750e,#1439750e) top/100% 1px no-repeat }
   .ruler i:nth-child(even) { display:none }
   .top i { height:100% }
   .identity,.specimen,.profile,.new-essay {
@@ -574,9 +595,9 @@ a:hover .icon-external { transform:translate(2px,-2px) }
   .pin { --line:10vw; --rise:7vw }
   .pin-label { font-size:11px; gap:3px; padding-block:7px }
   .pin-label small { display:none }
-  .pin-research { left:82%; bottom:76% }
-  .pin-writing { top:53%; right:87% }
-  .pin-work { left:88%; top:60% }
+  .pin-research { left:78%; bottom:76% }
+  .pin-writing { top:56%; right:79% }
+  .pin-work { left:81%; top:60% }
   .profile,.new-essay { width:auto }
   .scroll { display:none }
   .profile-box { padding:27px 12px 12px }
@@ -595,17 +616,18 @@ a:hover .icon-external { transform:translate(2px,-2px) }
   .pin svg { position:absolute }
   .pin .anchor { width:12px; height:12px; margin:2px }
   .pin .anchor:before { width:6px; height:6px }
+  .pin .anchor:after { position:absolute; inset:-14px; content:"" }
   .pin-research { bottom:88%; right:-5vw; left:auto }
-  .pin-research svg { right:6vw; top:0 }
-  .pin-research .anchor { left:auto; top:calc(8vw - 8px); right:calc(16vw - 8px) }
+  .pin-research svg { right:6vw; top:0; width:14vw }
+  .pin-research .anchor { left:auto; top:calc(8vw - 8px); right:calc(20vw - 8px) }
   .pin-research .pin-label { transform:translateY(-100%) }
   .pin-writing { top:64%; left:-5vw; right:auto }
-  .pin-writing svg { top:0; left:2vw }
-  .pin-writing .anchor { right:auto; left:calc(12vw - 8px) }
+  .pin-writing svg { top:0; left:2vw; width:20vw }
+  .pin-writing .anchor { right:auto; left:calc(22vw - 8px) }
   .pin-writing .pin-label { transform:translateY(8vw); border-top:1px solid; border-bottom:none }
-  .pin-work { top:76%; right:-5vw; left:auto }
-  .pin-work svg { top:0; right:1vw }
-  .pin-work .anchor { left:auto; right:calc(11vw - 8px) }
+  .pin-work { top:65%; right:-5vw; left:auto }
+  .pin-work svg { top:0; right:1vw; width:20vw }
+  .pin-work .anchor { left:auto; right:calc(21vw - 8px) }
   .pin-work .pin-label { transform:translateY(8vw); border-top:1px solid; border-bottom:none }
   .profile { width:100% }
   .profile-text { max-width:34ch; font-size:14px; line-height:1.25 }
@@ -647,7 +669,6 @@ a:hover .icon-external { transform:translate(2px,-2px) }
   .work-links { margin-top:30px; flex-wrap:wrap; gap:15px 24px }
   .work-links a { gap:10px; font-size:14px }
   .chapter.micro { font-size:11px }
-  .chapter .asterisk { font-size:20px }
   .essay { min-height:55vw; padding:4% }
   .essay p { max-width:14em; font-size:20px }
   .essay h3 { font-size:15vw }
@@ -693,7 +714,7 @@ a:hover .icon-external { transform:translate(2px,-2px) }
   .essay img { width:100%; height:72%; object-position:65% 50% }
   .essay .text-link { margin:0; font-size:14px }
   .essay p { font-size:clamp(19px,5vw,25px); margin:.5em 0 1.15em }
-  .essay:after { background:linear-gradient(0deg,#101010 29%,transparent 64%,#0006 95%) }
+  .essay:after { background:linear-gradient(0deg,#090c12 29%,transparent 64%,#0006 95%) }
   .archive-row .row-title { letter-spacing:-.035em }
 }
 @media(prefers-reduced-motion:reduce) {
