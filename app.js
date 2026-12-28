@@ -93,3 +93,23 @@ if (plate && Element.prototype.animate) {
     fade.onfinish = fade.oncancel = () => echo.remove();
   });
 }
+
+// Content stays visible without JS, during search and with reduced motion.
+if ('IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  const entrances = new IntersectionObserver(entries => {
+    let stagger = 0;
+    for (const {target, isIntersecting} of entries) {
+      if (!isIntersecting) continue;
+      entrances.unobserve(target);
+      if (search?.value || target.matches(':focus-within')) continue;
+      target.style.setProperty('--wait', Math.min(stagger++ * 65, 260) + 'ms');
+      target.classList.add('enter');
+    }
+  });
+  document.querySelectorAll([
+    '.portrait', '.bio-copy blockquote', '.bio-details', '.bio-links', '.chapter:not(.project *, .essay *)',
+    '.projects h2', '.selections h2', '.project', '.essay', '.archive-row', '.group-title',
+    '.section-heading', '.reader-title', '.research-card', '.vitae-content section', '.cv-block',
+    '.footer-grid > div'
+  ].join(',')).forEach(element => entrances.observe(element));
+}

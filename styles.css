@@ -133,10 +133,28 @@ a:hover .icon-external { transform:translate(2px,-2px) }
 }
 .identity { position:absolute; left:var(--edge); top:6% }
 .identity h1 {
+  position:relative;
+  width:max-content;
   font:480 min(9.8vw,184px)/.835 var(--sans);
   margin-left:-.063em;
   text-transform:uppercase;
-  letter-spacing:-.073em;
+  letter-spacing:-.044em;
+}
+.identity canvas {
+  position:absolute;
+  inset:0;
+  width:100%;
+  height:100%;
+  pointer-events:none;
+  image-rendering:pixelated;
+}
+@media screen {
+  .identity h1.pixel-type { color:transparent }
+  .identity h1::selection { color:var(--ink) }
+}
+@media print, (forced-colors:active) {
+  .identity h1.pixel-type { color:inherit }
+  .identity canvas,.replay { display:none }
 }
 .identity p { margin-top:1.25em; font-size:clamp(17px,1.48vw,28px); letter-spacing:-.05em }
 .specimen {
@@ -151,12 +169,33 @@ a:hover .icon-external { transform:translate(2px,-2px) }
 .morpho {
   position:absolute;
   inset:0;
-  width:100%;
-  height:100%;
-  object-fit:contain;
   transform:rotate(-13deg);
   pointer-events:none;
 }
+.morpho img,.morpho:after {
+  position:absolute;
+  inset:0;
+  width:100%;
+  height:100%;
+  object-fit:contain;
+  transform-origin:49% 50%;
+}
+.replay {
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:6px;
+  padding:12px;
+  font-size:11px;
+  position:absolute;
+  left:50%;
+  top:87%;
+  transform:translateX(-50%);
+  color:var(--muted);
+}
+.replay:hover,.replay:focus-visible { color:var(--link) }
+.replay svg { transition:transform .5s }
+.replay:hover svg { transform:rotate(-300deg) }
 .cursor-echo {
   position:absolute;
   top:0;
@@ -610,6 +649,7 @@ a:hover .icon-external { transform:translate(2px,-2px) }
   .plate { padding-top:8vw; row-gap:0; grid-template-columns:1fr; align-content:space-between }
   .identity h1 { font-size:20vw }
   .identity p { font-size:clamp(16px,4.6vw,20px); margin-top:15px }
+  .replay { top:89%; font-size:10px }
   .specimen { width:76vw; margin:10vw auto 11vw }
   .pin { --line:10vw; --rise:8vw }
   .pin-label { font-size:11px; gap:5px; padding-block:8px }
@@ -720,4 +760,144 @@ a:hover .icon-external { transform:translate(2px,-2px) }
 @media(prefers-reduced-motion:reduce) {
   html { scroll-behavior:auto }
   *, *:before, *:after { animation:none!important; transition:none!important }
+}
+
+/* The opening runs once, then only on replay. The photograph stays intact at rest. */
+@media screen and (prefers-reduced-motion:no-preference) {
+  :root { --ease-out:cubic-bezier(.16,.82,.28,1) }
+  .plate:not(.prepared) { animation:fade-in .3s .38s backwards }
+  .opening h1:not(.pixel-type) { animation:fade-in .32s .28s backwards }
+  .opening .ruler { animation:trace-grid 900ms var(--ease-out) both }
+  .opening .top i { animation:trace-grid 920ms var(--ease-out) both; --grid-x:1; --grid-y:0; transform-origin:top }
+  @keyframes trace-grid {
+    from { opacity:0; transform:scale(var(--grid-x,0),var(--grid-y,1)) }
+  }
+
+  /* Each half pivots at the thorax. A second, softer beat settles the wings. */
+  .opening .morpho { animation:lift 1690ms var(--ease-out) both }
+  :is(.opening,.flutter) .morpho img {
+    --fold:1;
+    clip-path:inset(0 50.9% 0 0);
+    animation:open-wing 1580ms 20ms both;
+  }
+  :is(.opening,.flutter) .morpho:after {
+    content:"";
+    --fold:-1;
+    background:url("assets/morpho-didius.jpg") center/contain no-repeat;
+    clip-path:inset(0 0 0 48.9%);
+    animation:open-wing 1500ms 90ms both;
+  }
+  .flutter .morpho img,.flutter .morpho:after {
+    animation:flutter .92s ease-in-out;
+  }
+  @keyframes flutter {
+    0%,100% { transform:perspective(1100px) rotateY(0deg) }
+    30% { transform:perspective(1100px) rotateY(calc(var(--fold) * 31deg)) }
+    57% { transform:perspective(1100px) rotateY(calc(var(--fold) * 4deg)) }
+    74% { transform:perspective(1100px) rotateY(calc(var(--fold) * 15deg)) }
+  }
+  @keyframes lift {
+    0% { opacity:0; transform:translateY(9%) rotate(-28deg) scale(.54) }
+    50% { opacity:1; transform:translateY(-2%) rotate(-11deg) scale(.98) }
+    100% { transform:rotate(-13deg) }
+  }
+  @keyframes open-wing {
+    0% { transform:perspective(1100px) rotateY(calc(var(--fold) * 79deg)); animation-timing-function:cubic-bezier(.25,.07,.12,1) }
+    49% { transform:perspective(1100px) rotateY(0deg); animation-timing-function:ease-in-out }
+    67% { transform:perspective(1100px) rotateY(calc(var(--fold) * 28deg)); animation-timing-function:var(--ease-out) }
+    100% { transform:perspective(1100px) rotateY(0deg) }
+  }
+  .pin-writing { --start:740ms }
+  .pin-research { --start:865ms }
+  .pin-work { --start:990ms }
+  .opening .pin:not(:focus-within) .anchor { animation:node-in .38s var(--start) var(--ease-out) both }
+  .opening .pin:not(:focus-within) svg {
+    animation:wipe-in .43s calc(var(--start) + 80ms) ease-out backwards;
+  }
+  .opening .pin:not(:focus-within) .pin-label {
+    animation:wipe-in .37s calc(var(--start) + 290ms) var(--ease-out) both;
+  }
+  .pin-writing { --clip-start:inset(0 0 0 100%) }
+  @keyframes node-in {
+    from { opacity:0; transform:rotate(45deg) scale(0) }
+    60% { opacity:1; transform:rotate(-8deg) scale(1.22) }
+    to { transform:none }
+  }
+  @keyframes wipe-in {
+    from { opacity:0; clip-path:var(--clip-start,inset(0 100% 0 0)) }
+    to { opacity:1; clip-path:inset(-2px) }
+  }
+  .opening .identity p { animation:wipe-in .75s .46s var(--ease-out) backwards }
+  .opening .new-essay,.opening .profile-box { animation:rise .72s .82s var(--ease-out) backwards }
+  .opening .socials a:nth-child(1) { animation:rise .6s .96s var(--ease-out) backwards }
+  .opening .socials a:nth-child(2) { animation:rise .6s 1.05s var(--ease-out) backwards }
+  .opening .scroll,.opening .replay { animation:fade-in .56s 1.36s backwards }
+  .opening .scroll svg { animation:downstroke 0.85s 1.4s ease-in-out }
+  @keyframes fade-in { from { opacity:0 } }
+  @keyframes downstroke { 50% { transform:translateY(6px) } }
+  @keyframes rise { from { opacity:0; transform:translateY(18px) } }
+  .plate :is(a,button):focus-visible,.opening .replay:focus { animation:none!important }
+  .pin .anchor { transition:transform .28s var(--ease-out), background .2s }
+  .pin:is(:hover,:focus-visible) .anchor { transform:scale(1.28) rotate(45deg) }
+  .socials a,.button,.cv-link { transition:background .23s,color .23s,border-color .23s }
+  .brand:hover .brand-mark { animation:ink-shift .52s var(--ease-out) }
+  @keyframes ink-shift { 30% { text-shadow:3px 1px #70e0ff,-3px -1px #2550fc } }
+
+  /* Scroll entrance choreography. Only elements entering the viewport get a class. */
+  .enter {
+    animation:rise .74s var(--ease-out) var(--wait,0s) backwards;
+  }
+  .enter:is(h2,.group-title,.section-heading,.reader-title) { animation-name:typeset }
+  @keyframes typeset {
+    from { opacity:0; transform:translateY(.26em); clip-path:inset(0 0 100%) }
+    to { clip-path:inset(-.3em) }
+  }
+  .portrait.enter { animation:none }
+  .enter .orbits { animation:register 1.6s var(--ease-out) backwards }
+  @keyframes register {
+    from { opacity:0; transform:translate(-50%,-50%) rotate(-65deg) scale(.6) }
+  }
+  .portrait.enter img,.enter .preview,.essay.enter { animation:aperture .95s var(--ease-out) var(--wait,0s) backwards }
+  @keyframes aperture {
+    from { clip-path:inset(48% 49%); opacity:.1 }
+    35% { clip-path:inset(36% 0); opacity:1 }
+    to { clip-path:inset(-1px) }
+  }
+  .bio-copy .enter .web-icon { animation:boot .7s .32s var(--ease-out) backwards }
+  @keyframes boot { from { opacity:0; transform:rotate(-16deg) scale(.15) } }
+  .enter .marked:after { animation:underline .6s .68s var(--ease-out) backwards; transform-origin:left }
+  @keyframes underline { from { transform:rotate(-2deg) scaleX(0) } }
+  .enter .marked:before { animation:point .65s .68s var(--ease-out) backwards }
+  @keyframes point { from { opacity:0; transform:translate(-3em,.35em) } }
+  .archive-row.enter { animation-name:wipe-in; animation-duration:.64s }
+  .archive-row .row-title { transition:transform .36s var(--ease-out),color .2s }
+  @media (hover:hover) and (min-width:761px) {
+    .archive-row:hover .row-title { transform:translateX(6px) }
+  }
+  .footer-list a,.nav-main a { transition:color .22s,transform .3s var(--ease-out) }
+  .footer-list a:hover { transform:translateX(4px) }
+  .nav-main a:hover { color:var(--link) }
+  .nav-main.open a { animation:rise .42s var(--ease-out) backwards }
+  .nav-main.open a:nth-child(2) { animation-delay:40ms }
+  .nav-main.open a:nth-child(3) { animation-delay:80ms }
+  .nav-main.open a:nth-child(4) { animation-delay:120ms }
+  .nav-main.open a:nth-child(5) { animation-delay:160ms }
+  .enter:focus-within { animation:none }
+
+  @supports (animation-timeline:scroll()) {
+    .reader-wrap:before {
+      content:"";
+      position:fixed;
+      top:0;
+      left:0;
+      width:100%;
+      height:2px;
+      background:var(--accent);
+      z-index:10;
+      transform-origin:left;
+      animation:reading-progress linear both;
+      animation-timeline:scroll(root);
+    }
+    @keyframes reading-progress { from { transform:scaleX(0) } to { transform:scaleX(1) } }
+  }
 }
