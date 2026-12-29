@@ -307,7 +307,7 @@
         return [k[0], k[1], k[2], k[3] * (small ? 0.42 : 0.56)];
       });
       P.print({ win: twelve, look, solidType: true, base: [9, 1, 1, 1], time: S.now });
-      return XRAY;
+      return [9, look[small ? 2 : 3][1]]; /* the frame under the CV label */
     },
 
     /* curriculum: a running, a course */
