@@ -569,7 +569,25 @@ a:hover .icon-external { transform:translate(2px,-2px) }
 
 /* Frontispiece */
 .home .site-header { z-index:9 }
-.home .header-inner { position:relative }
+.home .header-inner { position:relative; column-gap:clamp(10px,2.5vw,32px) }
+.home .header-right { gap:clamp(10px,2.4vw,32px) }
+.home .local-time { white-space:nowrap }
+.home .cv-link {
+  white-space:nowrap;
+  padding:10px 16px;
+  font-weight:550;
+  color:white;
+  background:var(--link);
+  border-color:transparent;
+}
+.home .cv-link:is(:hover,:focus-visible) { background:var(--ink) }
+@media (max-width:424px) {
+  .home .cv-format { display:none }
+  .home .cv-link { padding-inline:13px }
+}
+@media (max-width:369px) {
+  .home .local-time { display:none }
+}
 .header-inner .brand-mark { font-size:clamp(38px,3.35vw,58px) }
 .local-time:before { width:3.1em }
 .nav-main a { font-weight:490 }
