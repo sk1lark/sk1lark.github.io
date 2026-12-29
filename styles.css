@@ -336,25 +336,41 @@ a:hover .icon-external { transform:translate(2px,-2px) }
   overflow:clip;
   padding-block:clamp(74px,9.5vw,178px);
 }
-.portrait { position:relative; width:82%; margin:auto; isolation:isolate }
-.portrait img { position:relative; filter:grayscale(100%); transition:filter .45s ease; width:100% }
-.portrait:hover img { filter:grayscale(0) }
-.portrait figcaption { display:flex; justify-content:space-between; padding-top:10px; font-size:clamp(10px,.84vw,14px) }
+.portrait { position:relative; width:100%; margin:auto; isolation:isolate }
+.headshot { width:66%; filter:grayscale(100%); transition:filter .45s ease }
+.portrait:hover .headshot { filter:grayscale(0) }
+.candid {
+  position:relative;
+  width:56%;
+  margin:-24% 0 0 auto;
+  outline:clamp(3px,.35vw,6px) solid var(--paper);
+}
+.portrait figcaption {
+  position:absolute;
+  bottom:0;
+  left:0;
+  width:44%;
+  padding:0 8px 0 0;
+  display:grid;
+  gap:3px;
+  font-size:clamp(10px,.84vw,14px);
+}
+.portrait figcaption span { width:fit-content; background:var(--paper) }
 .orbits {
   z-index:-1;
   position:absolute;
   border-radius:50%;
-  width:158%;
+  width:128%;
   aspect-ratio:1;
-  top:48%;
-  left:44%;
+  top:47%;
+  left:46%;
   transform:translate(-50%,-50%);
   background:repeating-conic-gradient(from 0deg, #757575 0deg .22deg, transparent .23deg 2deg);
   mask-image:radial-gradient(circle closest-side, transparent 92%,#000 92.5%,#000 95%,transparent 95.5%, transparent 99.35%,black 99.45%);
   -webkit-mask-image:radial-gradient(circle closest-side, transparent 92%,#000 92.5%,#000 95%,transparent 95.5%, transparent 99.35%,black 99.45%);
 }
-.portrait:before,.portrait:after { content:""; position:absolute; top:48%; left:44%; width:164%; aspect-ratio:1; border:1px solid var(--rule); border-radius:50%; transform:translate(-50%,-50%) }
-.portrait:after { width:141%; z-index:-1 }
+.portrait:before,.portrait:after { content:""; position:absolute; top:47%; left:46%; width:134%; z-index:-1; aspect-ratio:1; border:1px solid var(--rule); border-radius:50%; transform:translate(-50%,-50%) }
+.portrait:after { width:113%; z-index:-1 }
 .bio-copy { position:relative; max-width:1020px }
 .bio-copy blockquote {
   margin:0 0 .43em;
@@ -672,9 +688,7 @@ a:hover .icon-external { transform:translate(2px,-2px) }
 
 @media(max-width:1000px) {
   .biography { grid-template-columns:29% 1fr; gap:7%; align-items:start }
-  .portrait { width:95%; margin:30px 0 0 }
-  .portrait figcaption { display:block; text-align:center; line-height:1.4; background:var(--paper) }
-  .portrait figcaption span { display:block }
+  .portrait { margin:30px 0 0 }
   .bio-details { grid-template-columns:1fr; gap:14px }
   .archive-toolbar { gap:14px }
   .filter-links { gap:14px }
@@ -687,8 +701,7 @@ a:hover .icon-external { transform:translate(2px,-2px) }
 @media(max-width:760px) {
   .projects h2,.selections h2 { font-size:12vw; margin:.6em auto }
   .biography { grid-template-columns:1fr; gap:36px; padding-block:64px }
-  .portrait { width:min(54vw,240px); margin:auto }
-  .portrait figcaption { display:flex; padding:8px 0 3px }
+  .portrait { width:min(86vw,380px); margin:auto }
   .orbits,.portrait:before,.portrait:after { left:50% }
   .bio-copy blockquote { font-size:clamp(34px,7.6vw,52px); line-height:1.02; text-wrap:pretty }
   .bio-details { margin-top:24px }
@@ -849,6 +862,7 @@ a:hover .icon-external { transform:translate(2px,-2px) }
     from { opacity:0; transform:translate(-50%,-50%) rotate(-65deg) scale(.6) }
   }
   .portrait.enter img,.enter .preview,.essay.enter { animation:aperture .95s var(--ease-out) var(--wait,0s) backwards }
+  .portrait.enter .candid { animation-delay:230ms }
   @keyframes aperture {
     from { clip-path:inset(48% 49%); opacity:.1 }
     35% { clip-path:inset(36% 0); opacity:1 }
