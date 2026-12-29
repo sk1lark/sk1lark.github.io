@@ -394,15 +394,8 @@ a:hover .icon-external { transform:translate(2px,-2px) }
 .project { display:block; border-top:1px solid #777 }
 .project .chapter { padding:14px 0; color:#e4eafe }
 .preview { overflow:hidden; aspect-ratio:2047/1019; width:100%; position:relative }
-.preview>img,.jacket { transition:transform .65s cubic-bezier(.3,.6,.3,1) }
+.preview>img { width:100%; height:100%; object-fit:contain; transition:transform .65s cubic-bezier(.3,.6,.3,1) }
 .project:hover .preview>img { transform:scale(1.02) }
-.review-art { display:grid; grid-template-columns:1fr 1.37fr; background:#142e6d; color:#edf7ff; align-items:center }
-.jacket { width:100%; height:100%; position:relative; overflow:hidden }
-.jacket img { position:absolute; width:120%; max-width:none; height:90%; object-fit:cover; top:50%; left:50%; transform:translate(-50%,-50%) rotate(-90deg); filter:grayscale(1) sepia(.38) hue-rotate(164deg) saturate(2.8) }
-.project:hover .jacket { transform:scale(.94) }
-.review-type { font:400 min(4.84vw,88px)/.8 var(--serif); letter-spacing:-.064em; text-align:center; padding-bottom:.18em }
-.review-type>span { display:block; font-size:.6em; margin-bottom:.12em; letter-spacing:-.055em }
-.review-type small { display:block; margin-top:2.6em; font:400 min(.82vw,15px)/1.2 var(--mono); text-transform:uppercase; letter-spacing:.11em }
 .project h3 {
   font:400 clamp(28px,3.1vw,55px)/1 var(--sans);
   display:flex;
@@ -703,8 +696,6 @@ a:hover .icon-external { transform:translate(2px,-2px) }
   .bio-links a { gap:10px }
   .work-grid,.research-grid,.vitae-content { grid-template-columns:minmax(0,1fr) }
   .work-grid { row-gap:40px }
-  .review-type { font-size:9.7vw }
-  .review-type small { font-size:1.7vw }
   .project h3 { font-size:clamp(26px,7.2vw,40px) }
   .work-links { margin-top:30px; flex-wrap:wrap; gap:15px 24px }
   .work-links a { gap:10px; font-size:14px }
