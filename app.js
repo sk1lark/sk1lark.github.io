@@ -1,5 +1,17 @@
 'use strict';
 
+// Discourage copying published content while leaving the visitor's search text editable.
+function protectPage(event) {
+  if (event.target !== document.getElementById('archive-search')) event.preventDefault();
+}
+for (const type of ['copy', 'cut', 'selectstart', 'dragstart', 'contextmenu']) {
+  document.addEventListener(type, protectPage);
+}
+document.addEventListener('keydown', event => {
+  if (event.altKey || event.shiftKey || !(event.ctrlKey || event.metaKey)) return;
+  if (['a', 'c', 'x', 'insert'].includes(event.key.toLowerCase())) protectPage(event);
+});
+
 const menuButton = document.querySelector('.nav-toggle');
 const navigation = document.querySelector('.nav-main');
 
