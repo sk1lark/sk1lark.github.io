@@ -225,7 +225,7 @@ main,.site-footer{position:relative;z-index:1}
 .next-piece .poster-meta{font-size:clamp(17px,1.35vw,22px)}
 /* the line from a paragraph to its petal */
 .leader.beside{position:fixed;z-index:2;color:#000;opacity:0;transition:opacity .15s}
-.beside-label{position:fixed;left:0;top:0;z-index:2;font-size:15px;font-weight:600;color:#000;opacity:0;transition:opacity .15s;pointer-events:none;white-space:nowrap}
+.beside-label{position:fixed;left:0;top:0;z-index:2;background:var(--paper);padding:0 5px 1px 0;font-size:15px;font-weight:600;color:#000;opacity:0;transition:opacity .15s;pointer-events:none;white-space:nowrap}
 .no-press .leader,.no-press .beside-label{display:none}
 /* writing and research */
 .page-cover h1{font-size:min(25vw,54vh);line-height:.78;letter-spacing:-.075em}
