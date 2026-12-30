@@ -395,14 +395,16 @@ const Stage = (() => {
   S.setText = (lines, stream) => P.setText(lines, stream, FONT);
   S.loadTigress = () =>
     Promise.all([
-      S.file('tigress.json', 'json'),
-      S.file('tigress.bin', 'arrayBuffer'),
-      S.file('stripes.json', 'json'),
-      S.file('stripes.bin', 'arrayBuffer'),
+      S.file('tigress.json?v=2', 'json'),
+      S.file('tigress.bin?v=2', 'arrayBuffer'),
+      S.file('bones.json?v=2', 'json'),
+      S.file('bones.bin?v=2', 'arrayBuffer'),
+      S.file('stripes.json?v=2', 'json'),
+      S.file('stripes.bin?v=2', 'arrayBuffer'),
       S.file('lines.json', 'json'),
       S.font
-    ]).then(([body, mesh, stripes, ribbons, writing]) => {
-      P.loadTigress(body, mesh, stripes, ribbons);
+    ]).then(([body, mesh, bones, strips, stripes, bands, writing]) => {
+      P.loadTigress(body, mesh, bones, strips, stripes, bands);
       S.setText(writing.lines, writing.stream);
     });
 

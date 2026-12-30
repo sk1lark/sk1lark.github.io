@@ -6,7 +6,6 @@
   const { P, $, $$, clamp, lerp, ramp, ease, still, XRAY, PIECES } = S;
   const RED = 2,
     OVER_RED = [1, RED, 1, 1];
-  const PHOTO = [6, 1, 1, 2];
   const PRINTS = [
     [2, 2, 1, 1.35],
     XRAY,
@@ -128,6 +127,7 @@
         sy: (0.5 - letters.mid) * 2
       });
       P.scene({ ...cam, cats: [{ M: S.at(0), clip: 'Run', t: run }] });
+      if (q > 0.09 || S.lens > 0.01) P.develop(2.2, 1);
       const order = [4, 0, 7, 2, 9, 5, 1, 8, 3, 6];
       const look = letters.map((_, i) => {
         const start = 0.1 + order[i % 10] * 0.042;
@@ -152,26 +152,26 @@
       return q < 0.16 || q > 0.8 ? XRAY : [2, 0];
     },
 
-    /* close reading: along the stripes, past the shoulder, round to the face */
+    /* close reading: along the ribs, up the neck, round to the face */
     close(p) {
-      const { now, small, d } = S,
+      const { now, small } = S,
         q = still ? (p < 0.55 ? 0.2 : 1) : p;
       const keys = small
         ? [
             [0, 0, 0.03, 3.3, -0.16, 0.64, 0.5, 0, 0.12],
-            [0.2, 0.24, -0.06, 1.15, -0.12, 0.74, 0.62, 0, 0.12],
-            [0.4, 0.1, 0, 0.9, 0.42, 0.84, 0.62, 0, 0.12],
-            [0.6, 0.82, 0.02, 1.3, 0.9, 0.96, 0.56, 0, 0.16],
-            [0.8, 1.02, 0.03, 2.5, 0.72, 0.86, 0.5, 0, 0.34],
-            [1, 1.16, 0.02, 2.3, 0.74, 0.88, 0.5, 0, 0.34]
+            [0.2, 0.24, -0.05, 1.15, 0.12, 0.72, 0.62, 0, 0.12],
+            [0.4, 0.06, 0, 0.95, 0.28, 0.74, 0.62, 0, 0.12],
+            [0.6, 0.6, 0.02, 1.2, 0.9, 0.96, 0.56, 0, 0.16],
+            [0.8, 0.72, 0.03, 1.75, 0.82, 0.9, 0.5, 0, 0.36],
+            [1, 0.62, 0.02, 1.6, 0.84, 0.92, 0.5, 0, 0.36]
           ]
         : [
             [0, 0, 0.03, 3.3, -0.16, 0.64, 0.5, 0, 0],
-            [0.2, 0.24, -0.06, 0.98, -0.12, 0.74, 0.62, 0, 0],
-            [0.4, 0.1, 0, 0.76, 0.42, 0.84, 0.62, 0, 0],
-            [0.6, 0.82, 0.02, 1.15, 0.9, 0.96, 0.56, -0.1, 0],
-            [0.8, 1.02, 0.03, 1.95, 0.72, 0.84, 0.5, -0.5, 0.04],
-            [1, 1.16, 0.02, 1.78, 0.76, 0.86, 0.5, -0.52, 0.04]
+            [0.2, 0.24, -0.05, 0.98, 0.12, 0.72, 0.62, 0, 0],
+            [0.4, 0.06, 0, 0.8, 0.28, 0.74, 0.62, 0, 0],
+            [0.6, 0.6, 0.02, 1.05, 0.94, 0.96, 0.56, -0.1, 0],
+            [0.8, 0.74, 0.03, 1.5, 0.84, 0.92, 0.5, -0.46, 0.1],
+            [1, 0.6, 0.02, 1.38, 0.86, 0.93, 0.5, -0.46, 0.1]
           ];
       let i = 0;
       while (i < keys.length - 2 && q > keys[i + 1][0]) i++;
@@ -186,12 +186,11 @@
         f: k[6],
         sx: k[7],
         sy: k[8],
-        fit: small ? (q < 0.1 ? 1.7 : 0) : 1.68 * ramp(q, 0.6, 0.8) /* narrow windows: step back, so that she leaves room for the quote */
+        fit: small ? (q < 0.1 ? 1.7 : 0) : 1.4 * ramp(q, 0.6, 0.8) /* narrow windows: step back, so that she leaves room for the quote */
       });
-      const seen = ease(ramp(q, 0.52, 0.74)); /* the radiograph becomes a photograph */
-      P.scene({ ...cam, solid: seen > 0, xray: seen < 1, cats: [{ M: S.at(0), clip: 'Run', t: run }] });
-      P.print({ base: XRAY, base2: PHOTO, wipe: seen > 0 ? seen * (P.H + 8 * d) : -1, time: now });
-      $('.stripes-note').style.opacity = ramp(p, 0.14, 0.2) * (1 - ramp(p, 0.4, 0.46));
+      P.scene({ ...cam, cats: [{ M: S.at(0), clip: 'Run', t: run }] });
+      P.print({ base: XRAY, time: now });
+      $('.bones-note').style.opacity = ramp(p, 0.14, 0.2) * (1 - ramp(p, 0.4, 0.46));
       $('.quote').style.opacity = ramp(p, 0.68, 0.78);
       return XRAY;
     },
@@ -235,7 +234,8 @@
     run(p, e, s) {
       const q = clamp((S.sy + S.H - s.top) / (s.h + S.H)),
         cam = S.camera({ yaw: 0, pitch: 0.02, z: 5, x: 0, y: 0.72 });
-      P.scene({ ...cam, xray: false, cats: [{ M: S.at(lerp(-5.2, 5.2, (q * 2.2) % 1)), clip: 'Run', t: run }] });
+      P.scene({ ...cam, cats: [{ M: S.at(lerp(-5.2, 5.2, (q * 2.2) % 1)), clip: 'Run', t: run }] });
+      P.develop(2.2, 1);
       P.print({ base: [3, 0, RED, S.small ? 0.8 : 1.1], time: S.now });
       return [3, 0];
     },
@@ -246,13 +246,14 @@
       const cam = S.camera({
         yaw: lerp(-0.5, 0.35, p) + S.mx * 0.15,
         pitch: 0.04,
-        z: 2.75,
-        fit: small ? 1.9 : 0,
-        x: small ? 0.2 : 0,
+        z: 3.1,
+        fit: small ? 2.5 : 0,
+        x: small ? 0.02 : -0.1,
         y: 0.66,
-        sy: small ? -0.1 : -0.22
+        sy: -0.1
       });
-      P.scene({ ...cam, xray: false, cats: [{ M: S.at(0), clip: 'Run', t: run }] });
+      P.scene({ ...cam, cats: [{ M: S.at(0), clip: 'Run', t: run }] });
+      P.develop(2.2, 1);
       P.print({ base: [4, 0, 1, small ? 1.05 : 1.25], lens: S.glass(), lensLook: [2, RED, 1, 1.1], time: S.now });
       return [4, 0];
     },
@@ -294,11 +295,10 @@
           M: M4.trs([(x + w / 2 - P.W / 2) * unit + 0.16, (P.H / 2 - y - h / 2) * unit - 0.66, 0], (i / 11 - 0.5) * 0.9 + (p - 0.5) * 0.9, 1),
           clip: 'Run',
           t: run + (i / 12) * span,
-          stripes: 0.7,
-          flesh: 0.8,
           far: true
         }))
       });
+      P.develop(2.2, 1);
       const under = lens > 0.5 ? twelve.findIndex(([x, y, w, h]) => lensX * d > x && lensX * d < x + w && lensY * d > y && lensY * d < y + h) : -1;
       const look = twelve.map((_, i) => {
         if (i === under) return XRAY;
@@ -323,7 +323,7 @@
         sx: small ? 0 : 0.42,
         sy: small ? 0.42 : 0.12
       });
-      P.scene({ ...cam, solid: false, cats: [{ M: S.at(0), clip: 'Run', t: run, flesh: 0.8 }] });
+      P.scene({ ...cam, cats: [{ M: S.at(0), clip: 'Run', t: run }] });
       P.print({ base: [0, 0, 1, 1], time: S.now });
       return [0, 0];
     },
@@ -332,13 +332,13 @@
     resting() {
       const { small } = S;
       const cam = S.camera({ yaw: (small ? 0.92 : 0.55) + S.mx * 0.14, pitch: 0.07 + S.my * 0.04, z: small ? 4.6 : 3.9, fit: small ? 0 : 3.6, x: small ? 0.42 : 0.1, y: 0.36, sx: small ? 0.1 : 0.34, sy: small ? 0.5 : 0.3 });
-      P.scene({ ...cam, solid: false, cats: [{ M: S.at(0), clip: 'Rest', t: rest }] });
+      P.scene({ ...cam, cats: [{ M: S.at(0), clip: 'Rest', t: rest }] });
       P.print({ base: XRAY, time: S.now });
       return XRAY;
     }
   });
 
-  /* she slows while you read her stripes, and speeds up when you scroll */
+  /* she slows while you read her bones, and speeds up when you scroll */
   S.before.push(() => {
     if (still) return;
     const c = S.scenes.find((s) => s.kind === 'close'),

@@ -350,7 +350,8 @@
       sx: S.small ? 0 : 0.12,
       sy: S.small ? 0.2 : 0.16
     });
-    P.scene({ ...cam, solid: look[0] > 1 || S.lens > 0.01, xray: look[0] < 2, cats: [{ M: S.at(0), clip: 'Run', t: run }] });
+    P.scene({ ...cam, cats: [{ M: S.at(0), clip: 'Run', t: run }] });
+    if (look[0] > 1 || S.lens > 0.01) P.develop(2.2, 1);
     P.print({ base: look, lens: S.glass(), lensLook: [4, 0, 1, 1.2], time: S.now });
     return look;
   };
