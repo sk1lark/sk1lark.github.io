@@ -6,6 +6,7 @@
   const { P, $, $$, clamp, lerp, ramp, ease, still, XRAY, PIECES } = S;
   const RED = 2,
     OVER_RED = [1, RED, 1, 1];
+  const PHOTO = [6, 1, 1, 2];
   const PRINTS = [
     [2, 2, 1, 1.35],
     XRAY,
@@ -21,8 +22,8 @@
   const notes = new Map();
   let letters = [],
     twelve = [],
-    gallop = 0,
-    stroll = 0,
+    run = 0,
+    rest = 0,
     started = 0;
 
   /* ---- masks that depend on the size of the window ---- */
@@ -112,7 +113,7 @@
   }
 
   Object.assign(S.draw, {
-    /* the name: ten windows on one horse */
+    /* the name: ten windows on one tigress */
     hero(p) {
       const { now, small, d } = S,
         intro = still ? 1 : ease(ramp(now - started, 0.1, 1.5)),
@@ -121,12 +122,12 @@
         yaw: 0.16 * (1 - ramp(q, 0, 0.6)) + S.mx * 0.16 + (1 - intro) * -0.9,
         pitch: 0.03 + S.my * 0.08,
         z: lerp(3, 3.3, intro),
-        fit: small ? 1.62 : 2.72,
-        x: small ? 0.12 : -0.06,
-        y: 0.62,
+        fit: small ? 1.7 : 2.9,
+        x: small ? 0.22 : -0.16,
+        y: 0.64,
         sy: (0.5 - letters.mid) * 2
       });
-      P.scene({ ...cam, time: now, horses: [{ M: S.at(0), clip: 'Gallop', t: gallop, speed: 1, bones: 1, flesh: 1 }] });
+      P.scene({ ...cam, cats: [{ M: S.at(0), clip: 'Run', t: run }] });
       const order = [4, 0, 7, 2, 9, 5, 1, 8, 3, 6];
       const look = letters.map((_, i) => {
         const start = 0.1 + order[i % 10] * 0.042;
@@ -151,26 +152,26 @@
       return q < 0.16 || q > 0.8 ? XRAY : [2, 0];
     },
 
-    /* close reading: along the ribs, past the neck, round to the front */
+    /* close reading: along the stripes, past the shoulder, round to the face */
     close(p) {
-      const { now, small } = S,
+      const { now, small, d } = S,
         q = still ? (p < 0.55 ? 0.2 : 1) : p;
       const keys = small
         ? [
-            [0, 0, 0.03, 3.3, -0.06, 0.62, 0.5, 0, 0.12],
-            [0.2, 0.3, -0.1, 1.15, 0, 0.79, 0.62, 0, 0.12],
-            [0.4, 0.12, 0, 0.9, 0.4, 0.93, 0.62, 0, 0.12],
-            [0.6, -0.62, 0.03, 1.4, 0.86, 1, 0.56, 0, 0.12],
-            [0.82, -1, 0.05, 2.9, 0.35, 0.7, 0.5, 0, 0.26],
-            [1, -1.22, 0.02, 2.7, 0.15, 0.74, 0.5, 0, 0.26]
+            [0, 0, 0.03, 3.3, -0.16, 0.64, 0.5, 0, 0.12],
+            [0.2, 0.24, -0.06, 1.15, -0.12, 0.74, 0.62, 0, 0.12],
+            [0.4, 0.1, 0, 0.9, 0.42, 0.84, 0.62, 0, 0.12],
+            [0.6, 0.82, 0.02, 1.3, 0.9, 0.96, 0.56, 0, 0.16],
+            [0.8, 1.02, 0.03, 2.5, 0.72, 0.86, 0.5, 0, 0.34],
+            [1, 1.16, 0.02, 2.3, 0.74, 0.88, 0.5, 0, 0.34]
           ]
         : [
-            [0, 0, 0.03, 3.3, -0.06, 0.62, 0.5, 0, 0],
-            [0.2, 0.3, -0.1, 0.98, 0, 0.79, 0.62, 0, 0],
-            [0.4, 0.12, 0, 0.74, 0.4, 0.93, 0.62, 0, 0],
-            [0.6, -0.62, 0.03, 1.15, 0.86, 1, 0.56, 0, 0],
-            [0.82, -0.86, 0.04, 2.35, 0.3, 0.66, 0.5, -0.36, 0],
-            [1, -1.06, 0.02, 2.15, 0.15, 0.7, 0.5, -0.4, 0]
+            [0, 0, 0.03, 3.3, -0.16, 0.64, 0.5, 0, 0],
+            [0.2, 0.24, -0.06, 0.98, -0.12, 0.74, 0.62, 0, 0],
+            [0.4, 0.1, 0, 0.76, 0.42, 0.84, 0.62, 0, 0],
+            [0.6, 0.82, 0.02, 1.15, 0.9, 0.96, 0.56, -0.1, 0],
+            [0.8, 1.02, 0.03, 1.95, 0.72, 0.84, 0.5, -0.5, 0.04],
+            [1, 1.16, 0.02, 1.78, 0.76, 0.86, 0.5, -0.52, 0.04]
           ];
       let i = 0;
       while (i < keys.length - 2 && q > keys[i + 1][0]) i++;
@@ -185,12 +186,13 @@
         f: k[6],
         sx: k[7],
         sy: k[8],
-        fit: small && (q < 0.1 || q > 0.76) ? 1.7 : 0
+        fit: small ? (q < 0.1 ? 1.7 : 0) : 1.68 * ramp(q, 0.6, 0.8) /* narrow windows: step back, so that she leaves room for the quote */
       });
-      P.scene({ ...cam, time: now, solid: false, horses: [{ M: S.at(0), clip: 'Gallop', t: gallop, speed: 1, bones: 1, flesh: 1 }] });
-      P.print({ base: XRAY, time: now });
-      $('.bones-note').style.opacity = ramp(p, 0.14, 0.2) * (1 - ramp(p, 0.4, 0.46));
-      $('.quote').style.opacity = ramp(p, 0.64, 0.74);
+      const seen = ease(ramp(q, 0.52, 0.74)); /* the radiograph becomes a photograph */
+      P.scene({ ...cam, solid: seen > 0, xray: seen < 1, cats: [{ M: S.at(0), clip: 'Run', t: run }] });
+      P.print({ base: XRAY, base2: PHOTO, wipe: seen > 0 ? seen * (P.H + 8 * d) : -1, time: now });
+      $('.stripes-note').style.opacity = ramp(p, 0.14, 0.2) * (1 - ramp(p, 0.4, 0.46));
+      $('.quote').style.opacity = ramp(p, 0.68, 0.78);
       return XRAY;
     },
 
@@ -229,28 +231,28 @@
       return [2, RED];
     },
 
-    /* the horse crosses behind the projects */
+    /* she crosses behind the projects */
     run(p, e, s) {
       const q = clamp((S.sy + S.H - s.top) / (s.h + S.H)),
-        cam = S.camera({ yaw: 0, pitch: 0.02, z: 5.4, x: 0, y: 0.75 });
-      P.scene({ ...cam, time: S.now, xray: false, horses: [{ M: S.at(lerp(-5.2, 5.2, (q * 2.2) % 1)), clip: 'Gallop', t: gallop, speed: 1 }] });
+        cam = S.camera({ yaw: 0, pitch: 0.02, z: 5, x: 0, y: 0.72 });
+      P.scene({ ...cam, xray: false, cats: [{ M: S.at(lerp(-5.2, 5.2, (q * 2.2) % 1)), clip: 'Run', t: run }] });
       P.print({ base: [3, 0, RED, S.small ? 0.8 : 1.1], time: S.now });
       return [3, 0];
     },
 
-    /* the horse again, in nothing but words */
+    /* the tigress again, in nothing but words */
     words(p) {
       const { small } = S;
       const cam = S.camera({
         yaw: lerp(-0.5, 0.35, p) + S.mx * 0.15,
         pitch: 0.04,
-        z: 2.7,
+        z: 2.75,
         fit: small ? 1.9 : 0,
-        x: 0,
+        x: small ? 0.2 : 0,
         y: 0.66,
         sy: small ? -0.1 : -0.22
       });
-      P.scene({ ...cam, time: S.now, xray: false, horses: [{ M: S.at(0), clip: 'Gallop', t: gallop, speed: 1 }] });
+      P.scene({ ...cam, xray: false, cats: [{ M: S.at(0), clip: 'Run', t: run }] });
       P.print({ base: [4, 0, 1, small ? 1.05 : 1.25], lens: S.glass(), lensLook: [2, RED, 1, 1.1], time: S.now });
       return [4, 0];
     },
@@ -278,24 +280,23 @@
       return F.print;
     },
 
-    /* the horse in motion, twelve frames. One is reversed: it moves along as you scroll and leaves the others printed */
+    /* the tigress in motion, twelve frames. One is reversed: it moves along as you scroll and leaves the others printed */
     frames(p) {
       const { small, d, lens, lensX, lensY } = S,
         f = 0.16,
-        span = P.data.horse.clips.Gallop.d,
+        span = P.data.tigress.clips.Run.d,
         on = Math.floor(p * 15) - 1;
-      const unit = Math.max((small ? 2.7 : 2.95) / twelve[0][2], 1.95 / twelve[0][3]),
+      const unit = Math.max((small ? 2.75 : 3.05) / twelve[0][2], 1.75 / twelve[0][3]),
         z = (P.H * unit) / 2 / Math.tan(f / 2);
       P.scene({
         ...S.camera({ yaw: 0, pitch: 0, z, near: z * 0.6, x: 0, y: 0, f }),
-        time: S.now,
-        horses: twelve.map(([x, y, w, h], i) => ({
-          M: M4.trs([(x + w / 2 - P.W / 2) * unit + 0.04, (P.H / 2 - y - h / 2) * unit - 0.72, 0], (i / 11 - 0.5) * 0.9 + (p - 0.5) * 0.9, 1),
-          clip: 'Gallop',
-          t: gallop + (i / 12) * span,
-          speed: 1,
-          bones: 0.55,
-          flesh: 0.8
+        cats: twelve.map(([x, y, w, h], i) => ({
+          M: M4.trs([(x + w / 2 - P.W / 2) * unit + 0.16, (P.H / 2 - y - h / 2) * unit - 0.66, 0], (i / 11 - 0.5) * 0.9 + (p - 0.5) * 0.9, 1),
+          clip: 'Run',
+          t: run + (i / 12) * span,
+          stripes: 0.7,
+          flesh: 0.8,
+          far: true
         }))
       });
       const under = lens > 0.5 ? twelve.findIndex(([x, y, w, h]) => lensX * d > x && lensX * d < x + w && lensY * d > y && lensY * d < y + h) : -1;
@@ -314,7 +315,7 @@
     course(p, e) {
       const { small } = S;
       const cam = S.camera({
-        yaw: lerp(-0.7, 0.1, clamp(e * 0.5 + p * 0.5)) + S.mx * 0.1,
+        yaw: lerp(0.8, 0.1, clamp(e * 0.5 + p * 0.5)) + S.mx * 0.1,
         pitch: 0.05,
         z: small ? 5.4 : 4.2,
         x: 0,
@@ -322,28 +323,29 @@
         sx: small ? 0 : 0.42,
         sy: small ? 0.42 : 0.12
       });
-      P.scene({ ...cam, time: S.now * 0.7, solid: false, horses: [{ M: S.at(0), clip: 'Gallop', t: gallop, speed: 0.8, flesh: 0.8 }] });
+      P.scene({ ...cam, solid: false, cats: [{ M: S.at(0), clip: 'Run', t: run, flesh: 0.8 }] });
       P.print({ base: [0, 0, 1, 1], time: S.now });
       return [0, 0];
     },
 
-    graze() {
+    /* at the end of the page she lies down */
+    resting() {
       const { small } = S;
-      const cam = S.camera({ yaw: 0.55 + S.mx * 0.1, pitch: 0.06, z: 4.6, x: 0.1, y: 0.55, sx: small ? 0.1 : 0.34, sy: small ? 0.45 : 0.3 });
-      P.scene({ ...cam, time: S.now * 0.45, solid: false, horses: [{ M: S.at(0), clip: 'Eating', t: stroll, speed: 0 }] });
+      const cam = S.camera({ yaw: (small ? 0.92 : 0.55) + S.mx * 0.14, pitch: 0.07 + S.my * 0.04, z: small ? 4.6 : 3.9, fit: small ? 0 : 3.6, x: small ? 0.42 : 0.1, y: 0.36, sx: small ? 0.1 : 0.34, sy: small ? 0.5 : 0.3 });
+      P.scene({ ...cam, solid: false, cats: [{ M: S.at(0), clip: 'Rest', t: rest }] });
       P.print({ base: XRAY, time: S.now });
       return XRAY;
     }
   });
 
-  /* the horse slows while you read its ribs, and speeds up when you scroll */
+  /* she slows while you read her stripes, and speeds up when you scroll */
   S.before.push(() => {
     if (still) return;
     const c = S.scenes.find((s) => s.kind === 'close'),
       p = clamp((S.sy - c.top) / (c.h - S.H));
-    const reading = ramp(p, 0.06, 0.18) * (1 - ramp(p, 0.6, 0.8));
-    gallop += S.dt * lerp(0.42, 0.05, reading) * (1 + Math.min(Math.abs(S.vel), 3) * lerp(0.9, 0.3, reading));
-    stroll += S.dt * 0.55;
+    const reading = ramp(p, 0.06, 0.18) * (1 - 0.6 * ramp(p, 0.6, 0.8)) * (S.sy < c.top + c.h ? 1 : 0);
+    run += S.dt * lerp(0.38, 0.045, reading) * (1 + Math.min(Math.abs(S.vel), 3) * lerp(0.9, 0.3, reading));
+    rest += S.dt;
   });
 
   /* projects come into focus from large pixels */
@@ -379,7 +381,7 @@
       go();
     });
 
-  S.loadHorse()
+  S.loadTigress()
     .then(() => {
       started = performance.now() / 1000;
       S.start();

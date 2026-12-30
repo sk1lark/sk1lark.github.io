@@ -4,36 +4,29 @@ const GLSL_SKIN = `uniform highp sampler2D joints; uniform ivec4 fr; uniform vec
 mat4x3 jm(int j,int f){ vec4 a=texelFetch(joints,ivec2(j*3,f),0),b=texelFetch(joints,ivec2(j*3+1,f),0),c=texelFetch(joints,ivec2(j*3+2,f),0); return mat4x3(a.x,b.x,c.x,a.y,b.y,c.y,a.z,b.z,c.z,a.w,b.w,c.w); }
 mat4x3 jA(int j){ mat4x3 m=jm(j,fr.x)*(1.-mixf.x)+jm(j,fr.y)*mixf.x; if(mixf.z>0.) m=m*(1.-mixf.z)+(jm(j,fr.z)*(1.-mixf.y)+jm(j,fr.w)*mixf.y)*mixf.z; return m; }
 mat4x3 bone(vec4 J,vec4 W){ return jA(int(J.x+.5))*W.x+jA(int(J.y+.5))*W.y+jA(int(J.z+.5))*W.z+jA(int(J.w+.5))*W.w; }`;
+/* the tigress. A vertex's fourth number is the coat, pale 1 to dark 0; above that it says tongue, claw, eye or fang */
 const HV = `#version 300 es
 precision highp float; layout(location=0) in vec3 p; layout(location=1) in vec4 n; layout(location=2) in vec4 J; layout(location=3) in vec4 W; uniform mat4 VP,M; uniform float sc; ${GLSL_SKIN}
-out vec3 N,w; flat out float mat; out vec3 r; void main(){ mat4x3 B=bone(J*255.,W); vec3 q=B*vec4(p*sc,1.); vec4 a=M*vec4(q,1.); w=a.xyz; N=mat3(M)*(mat3(B)*n.xyz); mat=n.w*127.; r=p; gl_Position=VP*a; }`;
+out vec3 N,w; out float mat; out vec3 r; void main(){ mat4x3 B=bone(J*255.,W); vec3 q=B*vec4(p*sc,1.); vec4 a=M*vec4(q,1.); w=a.xyz; N=mat3(M)*(mat3(B)*n.xyz); mat=n.w*127.; r=p; gl_Position=VP*a; }`;
 const HS = `#version 300 es
-precision highp float; in vec3 N,w; flat in float mat; in vec3 r; uniform vec3 eye; out vec4 o;
-void main(){ vec3 n=normalize(N), v=normalize(eye-w); if(dot(n,v)<0.) n=-n; vec3 l=normalize(vec3(.35,.85,.55)); float d=dot(n,l), wrap=clamp(d*.62+.38,0.,1.); float sky=n.y*.5+.5, rim=pow(1.-max(dot(n,v),0.),3.);
-  float s=wrap*wrap*.86+sky*.16-rim*.10+pow(max(dot(n,normalize(l+v)),0.),26.)*.34; if(mat>2.5&&mat<3.5) s*=.35; if(mat>4.5&&mat<5.5) s=.02; if(mat>1.5&&mat<2.5) s*=.72; if(mat>.5&&mat<1.5) s*=.30; o=vec4(clamp(s,0.,1.),mat/8.,clamp(length(eye-w)*.12,0.,1.),1.); }`;
+precision highp float; in vec3 N,w; in float mat; in vec3 r; uniform vec3 eye; out vec4 o;
+void main(){ vec3 n=normalize(N)*(gl_FrontFacing?1.:-1.), v=normalize(eye-w); float f=dot(n,v); if(f<0.) n=normalize(n-v*f*1.02); vec3 l=normalize(vec3(.35,.85,.55)); float d=dot(n,l), wrap=clamp(d*.62+.38,0.,1.); float sky=n.y*.5+.5, rim=pow(1.-max(dot(n,v),0.),3.), coat=clamp((mat-2.)/90.,0.,1.);
+  float s=wrap*wrap*.86+sky*.16-rim*.10+pow(max(dot(n,normalize(l+v)),0.),26.)*.30; s=mix(.36,1.,s)*mix(.05,1.10,coat); if(mat>96.) s=mat<102.5?s*.45:mat<107.5?s*.25:mat<113.5?.95:mix(.97,.02,smoothstep(121.,123.,mat)); o=vec4(clamp(s,0.,1.),0.,mat>96.?0.:smoothstep(.15,.45,coat),1.); }`;
 const HX = `#version 300 es
-precision highp float; in vec3 N,w; flat in float mat; in vec3 r; uniform vec3 eye,tint; uniform float gain; out vec4 o;
+precision highp float; in vec3 N,w; in float mat; in vec3 r; uniform vec3 eye,tint; uniform float gain; out vec4 o;
 float hh(vec3 p){ return fract(sin(dot(p,vec3(127.1,311.7,74.7)))*43758.5453); } float vn(vec3 p){ vec3 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(mix(hh(i),hh(i+vec3(1,0,0)),f.x),mix(hh(i+vec3(0,1,0)),hh(i+vec3(1,1,0)),f.x),f.y),mix(mix(hh(i+vec3(0,0,1)),hh(i+vec3(1,0,1)),f.x),mix(hh(i+vec3(0,1,1)),hh(i+vec3(1,1,1)),f.x),f.y),f.z); }
-void main(){ vec3 n=normalize(N), v=normalize(eye-w); float c=abs(dot(n,v)); float path=1./(c*.96+.10), m=vn(r*vec3(9.,26.,20.))*.6+vn(r*vec3(30.,70.,60.))*.4; float t=.034+.030*m; float hoof=(mat>2.5&&mat<3.5)?.16:0.; if(mat>.5&&mat<1.5) t*=.4;
-  float fres=pow(1.-c,2.6); vec3 col=mix(tint,vec3(.78,.88,1.),fres); o=vec4(col*(t*path+fres*.16+hoof*path*.3)*gain,0.); }`;
-/* ribbons that carry writing: the bones */
+void main(){ vec3 n=normalize(N), v=normalize(eye-w); float c=min(abs(dot(n,v)),1.); float path=1./(c*.96+.10), m=vn(r*vec3(9.,26.,20.))*.6+vn(r*vec3(30.,70.,60.))*.4; float t=.034+.030*m, hard=step(102.5,mat)*.16;
+  float fres=pow(1.-c,2.6); vec3 col=mix(tint,vec3(.78,.88,1.),fres); o=vec4(col*(t*path+fres*.16+hard*path*.3)*gain,0.); }`;
+/* ribbons that carry writing: her stripes. t: along, across, how wide here. id: lines of writing in it, which stripe, its length */
 const BV = `#version 300 es
-precision highp float; layout(location=0) in vec3 p; layout(location=1) in vec3 up; layout(location=2) in vec4 uv; layout(location=3) in vec4 J; layout(location=4) in vec4 W; uniform mat4 VP,M; uniform float grow; ${GLSL_SKIN}
-out vec2 t; flat out float row; out vec3 w,N; void main(){ mat4x3 B=bone(J*255.,W); vec3 q=B*vec4(p+up*grow,1.); vec4 a=M*vec4(q,1.); w=a.xyz; t=uv.xy; row=uv.z; N=mat3(M)*(mat3(B)*normalize(up)); gl_Position=VP*a; }`;
+precision highp float; layout(location=0) in vec4 p; layout(location=1) in vec4 up; layout(location=2) in vec4 uv; layout(location=3) in vec4 J; layout(location=4) in vec4 W; uniform mat4 VP,M; uniform vec3 eye; uniform float lift; uniform vec2 sizes; ${GLSL_SKIN}
+out vec3 t; flat out vec3 id; out vec3 w; void main(){ mat4x3 B=bone(J*255.,W); vec3 q=B*vec4(p.xyz*sizes.x+up.xyz*sizes.y,1.); vec4 a=M*vec4(q,1.); w=a.xyz; t=vec3(p.w*64.,uv.x,up.w); id=vec3(uv.yz,uv.w/511.984375); a.xyz+=normalize(eye-a.xyz)*lift; gl_Position=VP*a; }`;
 const BF = `#version 300 es
-precision highp float; in vec2 t; flat in float row; in vec3 w,N; uniform sampler2D text; uniform vec3 eye,tint; uniform float gain,slide; uniform vec2 tr; /* rows, aspect of a row */ out vec4 o;
-void main(){ float r=floor(mod(row*7.+3.,tr.x)); float u=t.x/tr.y; float flip=gl_FrontFacing?1.:-1.; float v=t.y; float a=texture(text,vec2(flip*u+slide*(.4+fract(row*.37))+row*.137,(r+mix(.04,.96,v))/tr.x)).r; float plate=smoothstep(0.,.10,v)*smoothstep(1.,.90,v); o=vec4(tint*(a*1.0+plate*.055)*gain,0.); }`;
-/* mane and tail: long ribbons that trail behind */
-const MV = `#version 300 es
-precision highp float; layout(location=0) in vec2 g; layout(location=1) in vec4 P; layout(location=2) in vec4 J; layout(location=3) in vec4 W; uniform mat4 VP,M; uniform float time,speed,wide; ${GLSL_SKIN}
-out vec2 t; flat out float row; out vec3 w,N; flat out float kind;
-float h(float n){ return fract(sin(n*91.7)*43758.5453); }
-vec3 at(float s,mat4x3 B,out vec3 side){ float k=P.w, tl=step(2.,k), kk=k-2.*tl, r1=h(kk*17.+tl), r2=h(kk*29.+3.+tl); vec3 b=B*vec4(P.xyz,1.), out0=normalize(mat3(B)*(tl>.5?vec3(0.,1.,.12):vec3((r1-.5)*1.1,.35,1.)));
-  float L=tl>.5?mix(.62,.98,r1):mix(.26,.44,r1); vec3 back=normalize(vec3(-1.,-.10-.55*(1.-speed)+(r2-.5)*.32,(r1-.5)*(tl>.5?.55:.35))); vec3 q=b; const int N=7; float ds=s*L/float(N); vec3 d=out0; for(int i=0;i<N;i++){ float u=(float(i)+.5)/float(N)*s; vec3 wv=vec3(0.,sin(u*7.-time*(5.+4.*speed)+r2*6.28)*.42,cos(u*6.-time*(4.+3.*speed)+r1*6.28)*.34)*u*(.35+speed*.8); d=normalize(mix(out0,back,smoothstep(0.,.45,u))+wv+vec3(0.,-.55*u*(1.-speed),0.)); q+=d*ds; } side=d; return q; }
-void main(){ mat4x3 B=bone(J,W); vec3 d,d2; float s=g.x; vec3 c=at(s,B,d); vec3 n=normalize(cross(d,vec3(0.,.35,1.))); vec3 up=normalize(cross(d,n)); float k=P.w, tl=step(2.,k), kk=k-2.*tl; float wd=wide*(tl>.5?1.15:1.)*(.55+.9*h(kk*53.))*smoothstep(0.,.08,s)*mix(1.,.55,s); up=normalize(mix(up,n,sin(s*4.+kk*20.+time*1.6)*.55)); vec4 a=M*vec4(c+up*wd*(g.y-.5),1.); w=a.xyz; t=vec2(s*(tl>.5?.8:.36)/max(wide,.001)/1.,g.y); row=kk*61.+tl*33.; kind=tl; N=mat3(M)*cross(d,up); gl_Position=VP*a; }`;
-const MF = `#version 300 es
-precision highp float; in vec2 t; flat in float row; in vec3 w,N; flat in float kind; uniform sampler2D text; uniform vec3 eye,tint; uniform float gain,slide,solid; uniform vec2 tr; out vec4 o;
-void main(){ if(solid>.5){ float s=.10+.35*pow(abs(normalize(N).y),2.); o=vec4(s,.125,clamp(length(eye-w)*.12,0.,1.),1.); return; } float r=floor(mod(row,tr.x)); float flip=gl_FrontFacing?1.:-1.; float a=texture(text,vec2(flip*t.x/tr.y+slide+row*.071,(r+mix(.02,.98,t.y))/tr.x)).r; float c=abs(dot(normalize(N),normalize(eye-w))); float e=exp(-pow(min(t.y,1.-t.y)*22.,2.)); o=vec4(tint*(a*.70+.030/(c+.12)+e*.14)*gain,0.); }`;
+precision highp float; in vec3 t; flat in vec3 id; in vec3 w; uniform sampler2D text; uniform vec3 eye,tint; uniform float gain,solid; uniform vec2 tr; /* rows, aspect of a row */ out vec4 o;
+void main(){ float k=id.x, wide=t.z, off=abs(t.y-.5)*2., aa=max(fwidth(off),1e-3), band=smoothstep(wide+aa*.5,wide-aa*.5,off);
+  if(solid>.5){ if(off>wide) discard; vec3 n=normalize(cross(dFdx(w),dFdy(w))); if(dot(n,eye-w)<0.) n=-n; float s=k<.5?.3:.015+.06*max(dot(n,normalize(vec3(.35,.85,.55))),0.); o=vec4(s,0.,0.,1.); return; }
+  float near=gl_FrontFacing?1.:.26, a=0.; if(k>.5){ float vv=t.y*k, li=clamp(floor(vv),0.,k-1.), u=((gl_FrontFacing?t.x:-t.x)+li*id.z)/tr.y+fract(id.y*.381)*step(tr.x,id.y); vec2 g=vec2(t.x/tr.y,vv/tr.x); a=textureGrad(text,vec2(u,(mod(id.y*7.+3.,tr.x)+mix(.04,.96,vv-li))/tr.x),dFdx(g),dFdy(g)).r; }
+  float hem=smoothstep(wide-.22,wide,off); o=vec4(tint*(k<.5?.5:a*1.02+.105+.10*hem)*band*near*gain,0.); }`;
 /* flowers: every petal is one paragraph, printed on the petal line by line */
 const PV = `#version 300 es
 precision highp float;
@@ -68,12 +61,12 @@ const TF = `#version 300 es
 precision highp float; in vec3 n,w; in float t; flat in float kind; uniform vec3 eye,c0,c1; uniform float gain; out vec4 o; void main(){ float c=abs(dot(normalize(n),normalize(eye-w))), I=.10+.75*pow(1.-c,2.2), an=smoothstep(.90,.95,t)*step(.5,kind); vec3 col=mix(c1,c0,an); I=mix(I,.55+.5*c,an)*mix(1.,.8+.5*t,step(.5,kind)); o=vec4(col*I*gain,0.); }`;
 /* a radiograph turned into tone, so that it can be printed like anything else */
 const VF = `#version 300 es
-precision highp float; uniform sampler2D s; uniform vec2 px; uniform float k; out vec4 o; void main(){ vec4 c=texture(s,gl_FragCoord.xy*px); float m=dot(c.rgb,vec3(.34,.4,.26)), v=1.-exp(-m*k); o=vec4(1.-v,smoothstep(.12,.42,c.a/max(m,1e-4)),.5,smoothstep(.02,.07,v)); }`;
+precision highp float; uniform sampler2D s; uniform vec2 px; uniform float k; out vec4 o; void main(){ vec4 c=texture(s,gl_FragCoord.xy*px); float m=dot(c.rgb,vec3(.34,.4,.26)), v=1.-exp(-m*k); o=vec4(1.-v,smoothstep(.12,.42,c.a/max(m,1e-4)),0.,smoothstep(.02,.07,v)); }`;
 /* a photograph, cut out */
 const IV = `#version 300 es
 uniform vec4 r; out vec2 u; void main(){ vec2 q=vec2(gl_VertexID&1,gl_VertexID>>1); u=q; gl_Position=vec4((r.xy+q*r.zw)*vec2(2,-2)+vec2(-1,1),0,1); }`;
 const IF = `#version 300 es
-precision highp float; in vec2 u; uniform sampler2D s; uniform vec2 lv; out vec4 o; void main(){ vec4 c=texture(s,u); float l=dot(c.rgb,vec3(.30,.56,.14)); o=vec4(clamp((l-lv.x)/(lv.y-lv.x),0.,1.),0.,l*.6,c.a); }`;
+precision highp float; in vec2 u; uniform sampler2D s; uniform vec2 lv; out vec4 o; void main(){ vec4 c=texture(s,u); float l=dot(c.rgb,vec3(.30,.56,.14)); o=vec4(clamp((l-lv.x)/(lv.y-lv.x),0.,1.),0.,0.,c.a); }`;
 /* S0: length, width, inner length, inner width | S1: base angle closed, open, bend closed, open | S2: curl closed, open, radius inner, outer | S3: profile, cup closed, open | S4: ruffle, freq, groove, sway | S5: inner openness, inner lift, twist */
 const SPECIES = {
   trillium: {
@@ -118,12 +111,12 @@ precision highp float; uniform sampler2D L,Bl,S,Ty,Gl; uniform highp usampler2D 
 const vec3 C[7]=vec3[7](vec3(.862,.856,.838),vec3(.030,.029,.031),vec3(.930,.140,.070),vec3(.760,.790,.985),vec3(.985,.980,.965),vec3(.985,.700,.760),vec3(.775,.768,.748));
 float hh(vec2 p){ return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453); } float vn(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(hh(i),hh(i+vec2(1,0)),f.x),mix(hh(i+vec2(0,1)),hh(i+vec2(1,1)),f.x),f.y); }
 float bay(vec2 p){ ivec2 i=ivec2(mod(p,4.)); int m[16]=int[16](0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5); return (float(m[i.y*4+i.x])+.5)/16.; }
-vec4 S_(vec2 p){ return texture(S,p/res); } vec3 two(vec3 f,vec4 s){ return spot<0.?f:mix(f,C[int(spot+.5)],smoothstep(.35,.65,s.g)*step(.01,s.a)); } float ink(vec4 s){ return s.a*pow(1.-s.r,1.15); }
+vec4 S_(vec2 p){ return texture(S,p/res); } vec3 two(vec3 f,vec4 s){ return spot<0.?f:mix(f,C[int(spot+.5)],smoothstep(.35,.65,s.g)*step(.01,s.a)); } float ink(vec4 s){ return s.a*pow(1.-s.r,1.15)*(1.-.5*s.b); } /* blue: how much paler the coat prints than her stripes */
 vec3 draw(vec2 p,vec4 k){ int st=int(k.x+.5); vec3 bg=C[int(k.y+.5)], fg=C[int(k.z+.5)]; float z=k.w*px;
   if(st==1||st==0){ vec2 u=p/res; vec2 d=u-.5; float ca=.0022*dot(d,d)*4.; vec3 l=vec3(texture(L,u+d*ca).r,texture(L,u).g,texture(L,u-d*ca).b), X=l+texture(Bl,u).rgb*.13; if(st==1){ vec3 n=1.-exp(-X*1.45); return bg+n*(1.-bg)+vec3(.006,.008,.016)*(1.-length(d)); } float m=dot(X,vec3(.34,.4,.26)), q=spot<0.?0.:min(texture(L,u).a,m); return bg*exp(-(m-q)*1.9*(1.-fg))*exp(-q*3.4*(1.-C[int(max(spot,0.)+.5)])); }
   if(st==2){ float c=7.*z; mat2 R=mat2(.7071,-.7071,.7071,.7071); vec2 q=R*p/c, i=floor(q)+.5; vec4 s=S_(transpose(R)*i*c); float v=s.a>.0?mix(.03,1.,ink(s))*s.a:0.; float a=1.2/c; float d=length(q-i), r=sqrt(v)*.80; float dot_=smoothstep(r+a,r-a,d); if(v>.52){ vec2 j=floor(q+.5); vec4 e=S_(transpose(R)*j*c); float w=1.-ink(e)*e.a, r2=sqrt(max(w,0.))*.74; dot_=1.-smoothstep(r2+a,r2-a,length(q-j)); } return mix(bg,two(fg,s),v<.012?0.:dot_); }
-  if(st==3){ float c=11.*z; vec2 i=floor(p/c), f=fract(p/c); vec4 s=S_((i+.5)*c); float v=ink(s)*1.25+.10, on=s.a>.5&&v>bay(i)*.92?1.:0.; float g=1.6*px/c, a=.8/c; float sq=smoothstep(g-a,g+a,min(min(f.x,1.-f.x),min(f.y,1.-f.y))); vec3 r=mix(bg,two(fg,s),on*sq); vec2 of=vec2(3.,-2.); float m0=step(.5,S_((i+of+.5)*c).a), mx=step(.5,S_((i+of+vec2(1.5,.5))*c).a), my=step(.5,S_((i+of+vec2(.5,1.5))*c).a); float ln=max(abs(m0-mx)*smoothstep(1.-1.6*px/c-a,1.-1.6*px/c,f.x),abs(m0-my)*smoothstep(1.-1.6*px/c-a,1.-1.6*px/c,f.y)); vec3 lc=k.z>.5&&k.z<1.5?vec3(.10,.17,.95):C[1]; return mix(r,lc,ln*(1.-on*.0)); }
-  if(st==4){ vec2 c=vec2(6.2,10.4)*z; vec2 i=floor(p/c), f=fract(p/c); vec4 s=S_((i+.5)*c); float v=ink(s)*s.a; float rows=floor(res.y/c.y); int n=int(i.x+(rows-1.-i.y)*ceil(res.x/c.x))+int(time*0.); ivec2 sz=textureSize(Ch,0); n=((n%(sz.x*sz.y))+sz.x*sz.y)%(sz.x*sz.y); uint ch=texelFetch(Ch,ivec2(n%sz.x,n/sz.x),0).r; vec2 gc=vec2(float(ch%16u),float(ch/16u)); float big=s.a>.5?mix(1.02,1.30,v):1.; vec2 e=(f-.5)/big+.5; float a=(e.x<0.||e.x>1.||e.y<0.||e.y>1.)?0.:texture(Gl,(gc+vec2(e.x,1.-e.y))/16.).r; a=smoothstep(.5-.22/big-(s.a>.5?.20*v:0.),.5+.28-(s.a>.5?.12*v:0.),a); return mix(bg,two(fg,s),a*(s.a>.5?mix(.34,1.,smoothstep(.02,.45,v)):.17)); }
+  if(st==3){ float c=11.*z; vec2 i=floor(p/c), f=fract(p/c); vec4 s=S_((i+.5)*c); float v=ink(s)*(1.25+.75*s.b)+.10+.10*s.b, on=s.a>.5&&v>bay(i)*.92?1.:0.; float g=1.6*px/c, a=.8/c; float sq=smoothstep(g-a,g+a,min(min(f.x,1.-f.x),min(f.y,1.-f.y))); vec3 r=mix(bg,two(fg,s),on*sq); vec2 of=vec2(3.,-2.); float m0=step(.5,S_((i+of+.5)*c).a), mx=step(.5,S_((i+of+vec2(1.5,.5))*c).a), my=step(.5,S_((i+of+vec2(.5,1.5))*c).a); float ln=max(abs(m0-mx)*smoothstep(1.-1.6*px/c-a,1.-1.6*px/c,f.x),abs(m0-my)*smoothstep(1.-1.6*px/c-a,1.-1.6*px/c,f.y)); vec3 lc=k.z>.5&&k.z<1.5?vec3(.10,.17,.95):C[1]; return mix(r,lc,ln*(1.-on*.0)); }
+  if(st==4){ vec2 c=vec2(6.2,10.4)*z; vec2 i=floor(p/c), f=fract(p/c); vec4 s=S_((i+.5)*c); float v=ink(s)*s.a; float rows=floor(res.y/c.y); int n=int(i.x+(rows-1.-i.y)*ceil(res.x/c.x))+int(time*0.); ivec2 sz=textureSize(Ch,0); n=((n%(sz.x*sz.y))+sz.x*sz.y)%(sz.x*sz.y); uint ch=texelFetch(Ch,ivec2(n%sz.x,n/sz.x),0).r; vec2 gc=vec2(float(ch%16u),float(ch/16u)); float big=s.a>.5?mix(1.02,1.30,v):1.; vec2 e=(f-.5)/big+.5; float a=(e.x<0.||e.x>1.||e.y<0.||e.y>1.)?0.:texture(Gl,(gc+vec2(e.x,1.-e.y))/16.).r; a=smoothstep(.5-.22/big-(s.a>.5?.20*v:0.),.5+.28-(s.a>.5?.12*v:0.),a); return mix(bg,two(fg,s),a*(s.a>.5?mix(.34+.20*s.b,1.,smoothstep(.02,.45,v)):.17)); }
   if(st==5){ float c=5.2*z; vec4 s=S_(p); float h=s.a*(s.r-.25)*13.*z; float y=(p.y+h+p.x*.0)/c; float id=floor(y)+.5; vec4 e=S_(vec2(p.x,(id*c-h))); float v=e.a>.5?mix(.16,.98,ink(e)):.09; float d=abs(fract(y)-.5)*2., a=1.6/c; return mix(bg,two(fg,e),smoothstep(v+a,v-a,d)); }
   if(st==6){ vec4 s=S_(p); float g=(hh(floor(p/px)+floor(time*12.))-.5)*.16; return mix(bg,mix(two(fg,s),k.w>1.5?C[4]:bg*1.05,clamp((s.r-.04)*1.12+g,0.,1.)),s.a); }
   if(st==7){ vec4 s=S_(p); float g=(vn(p/px*.9)*.6+hh(floor(p/px*.7))*.4-.5)*.34, t=smoothstep(.50,.56,s.r+g), sp=step(.9992,hh(floor(p/px*.5)))*.5; return mix(mix(bg,fg,sp),mix(two(fg,s),bg,t),s.a); }
@@ -162,7 +155,6 @@ function Press(cv, opt = {}) {
   const pHS = prog(HV, HS),
     pHX = prog(HV, HX),
     pB = prog(BV, BF),
-    pM = prog(MV, MF),
     pD = prog(QV, DN),
     pU = prog(QV, UP),
     pC = prog(QV, CF),
@@ -249,7 +241,7 @@ function Press(cv, opt = {}) {
     gl.renderbufferStorageMultisample(gl.RENDERBUFFER, n, gl.DEPTH_COMPONENT24, w, h);
     gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.RENDERBUFFER, DB[1]);
   }
-  function loadHorse(j, b, bj, bb) {
+  function loadTigress(j, b, bj, bb) {
     const nv = j.nv;
     let o = 0;
     const P = new Int16Array(b, o, nv * 3);
@@ -261,9 +253,13 @@ function Press(cv, opt = {}) {
     o += nv * 4;
     const Wt = new Uint8Array(b, o, nv * 4);
     o += nv * 4;
-    const I = new Uint16Array(b, o, j.nf * 3);
-    o += j.nf * 6;
-    o = (o + 3) & ~3;
+    const faces = (n) => {
+      const I = new Uint16Array(b, o, n * 3);
+      o = (o + n * 6 + 3) & ~3;
+      return I;
+    };
+    const I = faces(j.nf),
+      few = faces(j.nl); /* the same animal in fewer triangles, for the sheet of twelve */
     const nf = j.clips.reduce((s, c) => s + c[2], 0),
       A = new Uint16Array(b, o, nf * j.nj * 12);
     const va = gl.createVertexArray();
@@ -277,69 +273,43 @@ function Press(cv, opt = {}) {
     at(1, N, 4, gl.BYTE, true);
     at(2, J, 4, gl.UNSIGNED_BYTE, true);
     at(3, Wt, 4, gl.UNSIGNED_BYTE, true);
-    buf(gl.ELEMENT_ARRAY_BUFFER, I);
+    const all = new Uint16Array(I.length + few.length);
+    all.set(I);
+    all.set(few, I.length);
+    buf(gl.ELEMENT_ARRAY_BUFFER, all);
     gl.bindVertexArray(null);
     const jt = gl.createTexture();
     gl.bindTexture(gl.TEXTURE_2D, jt);
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA16F, j.nj * 3, nf, 0, gl.RGBA, gl.HALF_FLOAT, A);
     for (const k of [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER]) gl.texParameteri(gl.TEXTURE_2D, k, gl.NEAREST);
-    data.horse = {
+    data.tigress = {
       va,
       n: j.nf * 3,
-      sc: (j.scale * 32767) / 32767,
+      skin: j.nx * 3 /* without the mouth, the tongue and the ear canals: all that a radiograph needs */,
+      few: j.nl * 3,
+      sc: j.scale,
       jt,
       clips: Object.fromEntries(j.clips.map((c) => [c[0], { o: c[1], n: c[2], d: c[3], loop: c[4] }]))
     };
     const n2 = bj.nv,
-      F = new Float32Array(bb, 0, n2 * 10),
-      J2 = new Uint8Array(bb, n2 * 40, n2 * 4),
-      W2 = new Uint8Array(bb, n2 * 44, n2 * 4),
-      I2 = new Uint16Array(bb, n2 * 48, bj.ni),
       vb = gl.createVertexArray();
     gl.bindVertexArray(vb);
-    buf(gl.ARRAY_BUFFER, F);
-    [
-      [0, 3, 0],
-      [1, 3, 12],
-      [2, 4, 24]
-    ].forEach(([i, n, s]) => {
+    buf(gl.ARRAY_BUFFER, new Int16Array(bb, 0, n2 * 12));
+    [0, 1, 2].forEach((i) => {
       gl.enableVertexAttribArray(i);
-      gl.vertexAttribPointer(i, n, gl.FLOAT, false, 40, s);
+      gl.vertexAttribPointer(i, 4, gl.SHORT, i < 2, 24, i * 8);
     });
-    at(3, J2, 4, gl.UNSIGNED_BYTE, true);
-    at(4, W2, 4, gl.UNSIGNED_BYTE, true);
-    buf(gl.ELEMENT_ARRAY_BUFFER, I2);
-    data.bones = { va: vb, n: bj.ni };
-    const g = [],
-      ix = [],
-      SG = 26;
-    for (let i = 0; i <= SG; i++) for (const v of [0, 1]) g.push(i / SG, v);
-    for (let i = 0; i < SG; i++) {
-      const a = i * 2;
-      ix.push(a, a + 1, a + 2, a + 1, a + 3, a + 2);
-    }
-    const vm = gl.createVertexArray();
-    gl.bindVertexArray(vm);
-    buf(gl.ARRAY_BUFFER, new Float32Array(g));
-    gl.enableVertexAttribArray(0);
-    gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
-    const rows = [];
-    for (const m of bj.mane) rows.push(m[0], m[1], m[2], m[12] + m[11] * 2, m[3], m[4], m[5], m[6], m[7], m[8], m[9], m[10]);
-    buf(gl.ARRAY_BUFFER, new Float32Array(rows));
-    for (let i = 0; i < 3; i++) {
-      gl.enableVertexAttribArray(i + 1);
-      gl.vertexAttribPointer(i + 1, 4, gl.FLOAT, false, 48, i * 16);
-      gl.vertexAttribDivisor(i + 1, 1);
-    }
-    buf(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(ix));
-    data.mane = { va: vm, n: ix.length, c: bj.mane.length };
+    at(3, new Uint8Array(bb, n2 * 24, n2 * 4), 4, gl.UNSIGNED_BYTE, true);
+    at(4, new Uint8Array(bb, n2 * 28, n2 * 4), 4, gl.UNSIGNED_BYTE, true);
+    buf(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(bb, n2 * 32, bj.ni));
+    data.stripes = { va: vb, n: bj.ni, sizes: bj.sizes };
     gl.bindVertexArray(null);
   }
   /* lines of writing for the ribbons, letters for the printed page */
   function setText(lines, stream, font) {
-    const R = 48,
-      h = 42,
+    const h = 32,
       w = 2048,
+      R = Math.min(96, Math.floor(gl.getParameter(gl.MAX_TEXTURE_SIZE) / h)),
       c = document.createElement('canvas');
     c.width = w;
     c.height = R * h;
@@ -417,7 +387,7 @@ function Press(cv, opt = {}) {
       gl.texParameteri(gl.TEXTURE_2D, k, v);
   }
   const clipAt = (name, t) => {
-    const c = data.horse.clips[name];
+    const c = data.tigress.clips[name];
     let f = c.loop ? ((((t / c.d) % 1) + 1) % 1) * c.n : Math.min(Math.max(t / c.d, 0), 1) * (c.n - 1);
     const i = Math.floor(f);
     return [c.o + (i % c.n), c.o + (c.loop ? (i + 1) % c.n : Math.min(i + 1, c.n - 1)), f - i];
@@ -461,17 +431,38 @@ function Press(cv, opt = {}) {
     }
     data.bloom = last.t;
   }
-  /* S: {VP, eye, horses:[{M, clip, t, clip2, t2, mix, speed, bones, flesh}], time, xray:bool, solid:bool} */
+  /* S: {VP, eye, cats: [{M, clip, t, flesh, stripes, far}], solid, xray} */
   function scene(S) {
-    const sk = (pr, h) => {
-      const a = clipAt(h.clip, h.t),
-        b = h.mix ? clipAt(h.clip2, h.t2) : a;
-      gl.uniform4i(pr.u.fr, a[0], a[1], b[0], b[1]);
-      gl.uniform3f(pr.u.mixf, a[2], b[2], h.mix || 0);
+    const T = data.tigress,
+      cats = S.cats || [];
+    const ready = (pr, c) => {
+      const a = clipAt(c.clip, c.t);
+      gl.useProgram(pr.p);
+      bindT(pr, [
+        ['joints', T.jt],
+        ['text', data.text.t]
+      ]);
+      gl.uniform4i(pr.u.fr, a[0], a[1], a[0], a[1]);
+      gl.uniform3f(pr.u.mixf, a[2], a[2], 0);
       gl.uniformMatrix4fv(pr.u.VP, false, S.VP);
-      gl.uniformMatrix4fv(pr.u.M, false, h.M);
-      if (pr.u.eye) gl.uniform3fv(pr.u.eye, S.eye);
-      if (pr.u.sc) gl.uniform1f(pr.u.sc, data.horse.sc);
+      gl.uniformMatrix4fv(pr.u.M, false, c.M);
+      gl.uniform3fv(pr.u.eye, S.eye);
+      if (pr.u.sc) gl.uniform1f(pr.u.sc, T.sc);
+    };
+    const body = (c, n) => {
+      gl.bindVertexArray(T.va);
+      gl.drawElements(gl.TRIANGLES, c.far ? T.few : n, gl.UNSIGNED_SHORT, c.far ? T.n * 2 : 0);
+    };
+    const stripes = (c, solid) => {
+      ready(pB, c);
+      gl.uniform1f(pB.u.solid, solid ? 1 : 0);
+      gl.uniform1f(pB.u.lift, solid ? 0.012 : 0); /* towards the eye, so that no stripe sinks into the coat */
+      gl.uniform3f(pB.u.tint, 0.95, 0.97, 1);
+      gl.uniform1f(pB.u.gain, c.stripes ?? 1);
+      gl.uniform2f(pB.u.tr, data.text.rows, data.text.asp);
+      gl.uniform2f(pB.u.sizes, ...data.stripes.sizes);
+      gl.bindVertexArray(data.stripes.va);
+      gl.drawElements(gl.TRIANGLES, data.stripes.n, gl.UNSIGNED_SHORT, 0);
     };
     clipOn(true);
     if (S.solid !== false) {
@@ -483,25 +474,10 @@ function Press(cv, opt = {}) {
       gl.depthMask(true);
       gl.disable(gl.BLEND);
       gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
-      for (const h of S.horses || []) {
-        gl.useProgram(pHS.p);
-        bindT(pHS, [['joints', data.horse.jt]]);
-        sk(pHS, h);
-        gl.bindVertexArray(data.horse.va);
-        gl.drawElements(gl.TRIANGLES, data.horse.n, gl.UNSIGNED_SHORT, 0);
-        gl.useProgram(pM.p);
-        bindT(pM, [
-          ['joints', data.horse.jt],
-          ['text', data.text.t]
-        ]);
-        sk(pM, h);
-        gl.uniform1f(pM.u.time, S.time);
-        gl.uniform1f(pM.u.speed, h.speed ?? 1);
-        gl.uniform1f(pM.u.wide, 0.03);
-        gl.uniform1f(pM.u.solid, 1);
-        gl.uniform2f(pM.u.tr, data.text.rows, data.text.asp);
-        gl.bindVertexArray(data.mane.va);
-        gl.drawElementsInstanced(gl.TRIANGLES, data.mane.n, gl.UNSIGNED_SHORT, 0, data.mane.c);
+      for (const c of cats) {
+        ready(pHS, c);
+        body(c, T.n);
+        stripes(c, true);
       }
       gl.disable(gl.DEPTH_TEST);
       gl.bindFramebuffer(gl.READ_FRAMEBUFFER, SF);
@@ -515,43 +491,12 @@ function Press(cv, opt = {}) {
       gl.clear(gl.COLOR_BUFFER_BIT);
       gl.enable(gl.BLEND);
       gl.blendFunc(gl.ONE, gl.ONE);
-      for (const h of S.horses || []) {
-        gl.useProgram(pHX.p);
-        bindT(pHX, [['joints', data.horse.jt]]);
-        sk(pHX, h);
+      for (const c of cats) {
+        ready(pHX, c);
         gl.uniform3f(pHX.u.tint, 0.4, 0.52, 0.8);
-        gl.uniform1f(pHX.u.gain, h.flesh ?? 1);
-        gl.bindVertexArray(data.horse.va);
-        gl.drawElements(gl.TRIANGLES, data.horse.n, gl.UNSIGNED_SHORT, 0);
-        gl.useProgram(pB.p);
-        bindT(pB, [
-          ['joints', data.horse.jt],
-          ['text', data.text.t]
-        ]);
-        sk(pB, h);
-        gl.uniform1f(pB.u.grow, 1);
-        gl.uniform1f(pB.u.slide, S.time * 0.004);
-        gl.uniform3f(pB.u.tint, 0.95, 0.97, 1);
-        gl.uniform1f(pB.u.gain, h.bones ?? 1);
-        gl.uniform2f(pB.u.tr, data.text.rows, data.text.asp);
-        gl.bindVertexArray(data.bones.va);
-        gl.drawElements(gl.TRIANGLES, data.bones.n, gl.UNSIGNED_SHORT, 0);
-        gl.useProgram(pM.p);
-        bindT(pM, [
-          ['joints', data.horse.jt],
-          ['text', data.text.t]
-        ]);
-        sk(pM, h);
-        gl.uniform1f(pM.u.time, S.time);
-        gl.uniform1f(pM.u.speed, h.speed ?? 1);
-        gl.uniform1f(pM.u.wide, 0.034);
-        gl.uniform1f(pM.u.solid, 0);
-        gl.uniform1f(pM.u.slide, -S.time * 0.01);
-        gl.uniform1f(pM.u.gain, h.bones ?? 1);
-        gl.uniform3f(pM.u.tint, 0.78, 0.86, 1);
-        gl.uniform2f(pM.u.tr, data.text.rows, data.text.asp);
-        gl.bindVertexArray(data.mane.va);
-        gl.drawElementsInstanced(gl.TRIANGLES, data.mane.n, gl.UNSIGNED_SHORT, 0, data.mane.c);
+        gl.uniform1f(pHX.u.gain, c.flesh ?? 1);
+        body(c, T.skin);
+        stripes(c, false);
       }
       blur();
     }
@@ -869,7 +814,7 @@ function Press(cv, opt = {}) {
     gl,
     size,
     region,
-    loadHorse,
+    loadTigress,
     setText,
     setType,
     scene,

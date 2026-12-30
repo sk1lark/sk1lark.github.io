@@ -393,16 +393,16 @@ const Stage = (() => {
     });
   S.font = document.fonts ? document.fonts.load(`600 30px ${FONT}`).catch(() => {}) : Promise.resolve();
   S.setText = (lines, stream) => P.setText(lines, stream, FONT);
-  S.loadHorse = () =>
+  S.loadTigress = () =>
     Promise.all([
-      S.file('horse.json', 'json'),
-      S.file('horse.bin', 'arrayBuffer'),
-      S.file('bones.json', 'json'),
-      S.file('bones.bin', 'arrayBuffer'),
+      S.file('tigress.json', 'json'),
+      S.file('tigress.bin', 'arrayBuffer'),
+      S.file('stripes.json', 'json'),
+      S.file('stripes.bin', 'arrayBuffer'),
       S.file('lines.json', 'json'),
       S.font
-    ]).then(([horse, mesh, bones, ribbons, writing]) => {
-      P.loadHorse(horse, mesh, bones, ribbons);
+    ]).then(([body, mesh, stripes, ribbons, writing]) => {
+      P.loadTigress(body, mesh, stripes, ribbons);
       S.setText(writing.lines, writing.stream);
     });
 

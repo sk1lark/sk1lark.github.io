@@ -336,10 +336,10 @@
   }
 
   /* ---- the vitae page: curriculum, a running ---- */
-  let gallop = 0;
+  let run = 0;
   S.draw.cover = (p, e, s) => {
     const look = s.el.dataset.print.split(',').map(Number);
-    if (!still) gallop += S.dt * 0.42 * (1 + Math.min(Math.abs(S.vel), 3));
+    if (!still) run += S.dt * 0.38 * (1 + Math.min(Math.abs(S.vel), 3));
     const cam = S.camera({
       yaw: 0.3 - clamp(S.sy / s.h) * 0.9 + S.mx * 0.15,
       pitch: 0.04 + S.my * 0.08,
@@ -350,9 +350,9 @@
       sx: S.small ? 0 : 0.12,
       sy: S.small ? 0.2 : 0.16
     });
-    P.scene({ ...cam, time: S.now, solid: look[0] > 1, horses: [{ M: S.at(0), clip: 'Gallop', t: gallop, speed: 1, bones: 1, flesh: 1 }] });
+    P.scene({ ...cam, solid: look[0] > 1 || S.lens > 0.01, xray: look[0] < 2, cats: [{ M: S.at(0), clip: 'Run', t: run }] });
     P.print({ base: look, lens: S.glass(), lensLook: [4, 0, 1, 1.2], time: S.now });
     return look;
   };
-  S.loadHorse().then(S.start).catch(S.giveUp);
+  S.loadTigress().then(S.start).catch(S.giveUp);
 })();
